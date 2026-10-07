@@ -49,3 +49,14 @@ def test_reversed_pair_conflict_is_flagged_not_majority_voted():
 def test_missing_consent_or_bad_timestamp_cannot_pass():
     x=labels();x['consent_recorded']=False;x['evaluated_at']='not-a-date'
     assert not module().validate_labels(x,allowed_area_codes={1,2})['valid']
+
+
+def test_tie_preference_conflict_blocks_learning_even_reversed():
+    x=labels()
+    other=x.copy();other['choice']='tie';other['left_area_code']=2;other['right_area_code']=1
+    combined=pd.concat([x,other])
+    audit=module().validate_labels(combined,allowed_area_codes={1,2})
+    assert audit['conflicting_pairs'] == 1
+    assert audit['binary_eligible_rows'] == 0
+    with pytest.raises(ValueError):
+        module().require_independent_labels(combined,allowed_area_codes={1,2})

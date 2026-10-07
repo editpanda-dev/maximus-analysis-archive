@@ -31,3 +31,11 @@ def test_duplicate_area_keys_rejected():
     x = pd.DataFrame({'area_code':[1,1]})
     with pytest.raises(ValueError):
         module().audit_availability(module().catalog(x,pd.DataFrame()), {'current':x,'historical':pd.DataFrame()})
+
+
+def test_share_lineage_uses_mapped_purposes_not_all_industries():
+    h=pd.DataFrame({'purpose':['food'],'purpose_store_share':[.3],'purpose_sales_share':[.2]})
+    c=module().catalog(pd.DataFrame(),h).set_index('feature_name')
+    assert c.loc['food_purpose_store_share','denominator'] == 'sum of stores across the five mapped purposes in the same dong-quarter'
+    assert c.loc['food_purpose_sales_share','denominator'] == 'sum of disclosed sales across the five mapped purposes in the same dong-quarter'
+    assert c.loc['food_purpose_store_share','numerator'] == 'purpose_store_count'

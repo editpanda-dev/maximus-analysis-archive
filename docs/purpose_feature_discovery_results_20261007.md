@@ -4,21 +4,21 @@
 공급·소비·시간활동 피처 묶음이 **행정동 전체 2030 이동량** 예측에 주는 추가 정보를 비교했다. 식사·카페·공부의 실제 선택 라벨은 없으므로 목적별 추천 정확도나 저인지 소규모 상권 발굴을 입증한 실험은 아니다.
 
 ## 고정 설계
-2025-10-06~12의 7일 원천 중 10-08~12를 하루씩 평가한다. 매 평가일 이전 날짜만 학습한다. 2025Q3 151개 행정동의 30개 대리지표를 사용하며, ID·이동시간·시간구간·시각을 통제한다. 피처값은 기존 log1p 후 학습 중앙값·척도로 변환한다. 제거 모형은 매번 재학습한다. 목적별 결측 표시도 해당 묶음과 함께 제거한다.
+2025-10-06~12의 7일 원천 중 10-08~12를 하루씩 평가한다. 매 평가일 이전 날짜만 학습한다. 2025Q3 151개 행정동의 30개 대리지표를 사용하며, ID·이동시간·시간구간·시각을 통제한다. 시간비율의 분모가 0 또는 미확인인 14건은 NaN으로 정정하고 결측 표시를 만든다. 피처값은 기존 log1p 후 학습 중앙값·척도로 변환한다. 제거 모형은 매번 재학습한다. 목적별 결측 표시도 해당 묶음과 함께 제거한다. 점포·매출 비중의 분모는 모든 업종이 아니라 원천에서 5목적에 매핑된 업종의 합이다.
 
 ## 동일 조건 성능
 |공개기록 평가정책|모형|유효 쿼리|Recall@5|NDCG@5|
 |---|---|---:|---:|---:|
 |missing_as_zero_legacy|ID_time_only|1798|0.4138|0.8241|
-|missing_as_zero_legacy|full|1798|0.4205|0.8368|
-|missing_as_zero_legacy|minus_consumption|1798|0.4203|0.8364|
-|missing_as_zero_legacy|minus_supply|1798|0.4202|0.8341|
+|missing_as_zero_legacy|full|1798|0.4221|0.8373|
+|missing_as_zero_legacy|minus_consumption|1798|0.4206|0.8363|
+|missing_as_zero_legacy|minus_supply|1798|0.4196|0.8340|
 |missing_as_zero_legacy|minus_temporal_activity|1798|0.4219|0.8381|
 |missing_as_zero_legacy|prior_od_popularity|1798|0.4051|0.8215|
 |observed_records_only|ID_time_only|1798|0.4410|0.8447|
-|observed_records_only|full|1798|0.4449|0.8551|
-|observed_records_only|minus_consumption|1798|0.4439|0.8537|
-|observed_records_only|minus_supply|1798|0.4443|0.8523|
+|observed_records_only|full|1798|0.4447|0.8545|
+|observed_records_only|minus_consumption|1798|0.4443|0.8539|
+|observed_records_only|minus_supply|1798|0.4426|0.8513|
 |observed_records_only|minus_temporal_activity|1798|0.4456|0.8555|
 |observed_records_only|prior_od_popularity|1798|0.4420|0.8498|
 
@@ -29,16 +29,16 @@ Recall@5는 상위5 안의 양의 이동 목적지 수 / 모든 양의 이동 �
 
 |정책|full − 비교모형|NDCG 차이|출발지 군집 95% 구간|
 |---|---|---:|---|
-|missing_as_zero_legacy|full - ID_time_only|0.01267|[0.00864, 0.01694]|
-|missing_as_zero_legacy|full - minus_consumption|0.00041|[-0.00178, 0.00264]|
-|missing_as_zero_legacy|full - minus_supply|0.00266|[0.00065, 0.00472]|
-|missing_as_zero_legacy|full - minus_temporal_activity|-0.00127|[-0.00274, 0.00018]|
-|missing_as_zero_legacy|full - prior_od_popularity|0.01524|[0.00851, 0.02075]|
-|observed_records_only|full - ID_time_only|0.01046|[0.00725, 0.01348]|
-|observed_records_only|full - minus_consumption|0.00142|[-0.00078, 0.00353]|
-|observed_records_only|full - minus_supply|0.00280|[0.00122, 0.00446]|
-|observed_records_only|full - minus_temporal_activity|-0.00034|[-0.00176, 0.00109]|
-|observed_records_only|full - prior_od_popularity|0.00536|[0.00031, 0.00996]|
+|missing_as_zero_legacy|full - ID_time_only|0.01319|[0.00833, 0.01816]|
+|missing_as_zero_legacy|full - minus_consumption|0.00095|[-0.00153, 0.00335]|
+|missing_as_zero_legacy|full - minus_supply|0.00330|[0.00059, 0.00592]|
+|missing_as_zero_legacy|full - minus_temporal_activity|-0.00076|[-0.00277, 0.00114]|
+|missing_as_zero_legacy|full - prior_od_popularity|0.01575|[0.00894, 0.02147]|
+|observed_records_only|full - ID_time_only|0.00983|[0.00624, 0.01347]|
+|observed_records_only|full - minus_consumption|0.00057|[-0.00153, 0.00258]|
+|observed_records_only|full - minus_supply|0.00322|[0.00113, 0.00522]|
+|observed_records_only|full - minus_temporal_activity|-0.00097|[-0.00249, 0.00054]|
+|observed_records_only|full - prior_od_popularity|0.00474|[-0.00009, 0.00934]|
 
 ## 해석 경계
 - 관측기록만 평가는 미공개 후보를 제거하므로 전체 후보 적합성 평가가 아니며 두 정책의 점수를 그대로 비교해 성능 개선이라 할 수 없다. 학습의 누락=0 가정은 아직 남아 있다.

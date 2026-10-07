@@ -27,12 +27,16 @@ def catalog(current: pd.DataFrame, historical: pd.DataFrame) -> pd.DataFrame:
     for purpose in sorted(historical.get('purpose', pd.Series(dtype=str)).dropna().unique()):
         for metric in METRICS:
             if metric in historical:
-                denominator = {'purpose_store_share':'all industry store count',
-                    'purpose_sales_share':'all disclosed industry sales',
+                denominator = {'purpose_store_share':'sum of stores across the five mapped purposes in the same dong-quarter',
+                    'purpose_sales_share':'sum of disclosed sales across the five mapped purposes in the same dong-quarter',
                     'purpose_time_fit_share':'purpose disclosed total sales'}.get(metric, '')
                 add(f'{purpose}_{metric}', purpose, metric,
                     'available_proxy', HISTORICAL, '2025Q3 (OD experiment); source 2023Q1–2025Q4',
                     'administrative_dong', denominator, True)
+                rows[-1]['numerator'] = {'purpose_store_share':'purpose_store_count',
+                    'purpose_sales_share':'purpose_sales_amount',
+                    'purpose_time_fit_share':'purpose_time_fit_amount'}.get(metric,metric)
+                rows[-1]['definition'] = (rows[-1]['numerator']+' / '+denominator) if denominator else metric
     for col in current:
         if any(x in col for x in ['score', 'percentile', 'discovery_signal']):
             add(col, col.split('_')[0], 'existing composite; never target or historical OD input',

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from lightgbm import LGBMRanker
 from scripts.purpose_feature_catalog import HISTORICAL, OUT, ROOT, METRICS
-from scripts.purpose_feature_transforms import fit_transforms, transform, validate_scope
+from scripts.purpose_feature_transforms import fit_transforms, transform, validate_scope, safe_ratio
 
 OD = ROOT/'data/processed/reanalysis_20261007/model/od_origin_rows.csv.gz'
 CONTROLS = ['o_admdong_cd','d_admdong_cd','log_train_move_time','travel_time_bucket','hour_sin','hour_cos']
@@ -115,11 +115,23 @@ def paired_effects(query_metrics):
     return pd.DataFrame(rows)
 
 
+def prepare_historical(frame: pd.DataFrame) -> pd.DataFrame:
+    """Rebuild the identifiable time ratio; undefined is not observed zero.
+
+    Store/sales shares remain legacy mapped-industry composition proxies.
+    Their original disclosure state cannot be recovered from this aggregate.
+    """
+    validate_scope(frame,20253,'administrative_dong')
+    result=frame.copy()
+    result['purpose_time_fit_share']=safe_ratio(result.purpose_time_fit_amount,
+        result.purpose_sales_amount)['value']
+    return result
+
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     raw = pd.read_csv(HISTORICAL)
-    historical = raw[raw.quarter.eq(20253)].copy()
-    validate_scope(historical,20253,'administrative_dong')
+    historical = prepare_historical(raw[raw.quarter.eq(20253)].copy())
     dest = historical.pivot(index='admin_code',columns='purpose',values=METRICS)
     dest.columns=[f'{purpose}_{metric}' for metric,purpose in dest.columns]
     dest=dest.reset_index().rename(columns={'admin_code':'d_admdong_cd'})
@@ -178,6 +190,7 @@ def main():
     audit=dict(evaluation='retrospective forward-date public all-purpose 2030 flow',purpose_labels=False,quarter=20253,
         source_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [HISTORICAL,OD]},
         source_publication_date_verified=False,current_2026_poi_used=False,folds=len(manifests),
+        invalid_time_ratio_rows=int(historical.purpose_time_fit_share.isna().sum()),
         training_label_policy='absent public OD records filled zero (legacy); no observed-only retraining',
         candidate_policy='training-period observed hour-origin-destination mean travel time <=30, not verified transit graph',
         all_missing_feature_policy='remains NaN; unavailable value never inferred from label',
@@ -186,7 +199,7 @@ def main():
     (OUT/'audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
     lines=['# 목적 피처 발굴: 현재 실행 결과 (2026-10-07)',
         '\n## 무엇을 검증했는가\n공급·소비·시간활동 피처 묶음이 **행정동 전체 2030 이동량** 예측에 주는 추가 정보를 비교했다. 식사·카페·공부의 실제 선택 라벨은 없으므로 목적별 추천 정확도나 저인지 소규모 상권 발굴을 입증한 실험은 아니다.',
-        '\n## 고정 설계\n2025-10-06~12의 7일 원천 중 10-08~12를 하루씩 평가한다. 매 평가일 이전 날짜만 학습한다. 2025Q3 151개 행정동의 30개 대리지표를 사용하며, ID·이동시간·시간구간·시각을 통제한다. 피처값은 기존 log1p 후 학습 중앙값·척도로 변환한다. 제거 모형은 매번 재학습한다. 목적별 결측 표시도 해당 묶음과 함께 제거한다.',
+        f'\n## 고정 설계\n2025-10-06~12의 7일 원천 중 10-08~12를 하루씩 평가한다. 매 평가일 이전 날짜만 학습한다. 2025Q3 151개 행정동의 30개 대리지표를 사용하며, ID·이동시간·시간구간·시각을 통제한다. 시간비율의 분모가 0 또는 미확인인 {audit["invalid_time_ratio_rows"]}건은 NaN으로 정정하고 결측 표시를 만든다. 피처값은 기존 log1p 후 학습 중앙값·척도로 변환한다. 제거 모형은 매번 재학습한다. 목적별 결측 표시도 해당 묶음과 함께 제거한다. 점포·매출 비중의 분모는 모든 업종이 아니라 원천에서 5목적에 매핑된 업종의 합이다.',
         '\n## 동일 조건 성능\n|공개기록 평가정책|모형|유효 쿼리|Recall@5|NDCG@5|\n|---|---|---:|---:|---:|']
     for r in comparison.itertuples():
         lines.append(f'|{r.label_policy}|{r.model}|{r.valid_queries}|{r.recall_at_5:.4f}|{r.ndcg_at_5:.4f}|')

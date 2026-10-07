@@ -45,7 +45,8 @@ def validate_labels(frame: pd.DataFrame, *, allowed_area_codes=None) -> dict:
         return audit
     x['low']=x[['left_area_code','right_area_code']].min(axis=1)
     x['high']=x[['left_area_code','right_area_code']].max(axis=1)
-    x['winner']=x.apply(lambda r: r.left_area_code if r.choice=='left' else r.right_area_code if r.choice=='right' else None,axis=1)
+    # A tie is a substantive judgment, not abstention; unknown is abstention.
+    x['winner']=x.apply(lambda r: str(r.left_area_code) if r.choice=='left' else str(r.right_area_code) if r.choice=='right' else 'tie' if r.choice=='tie' else None,axis=1)
     groups=['rater_id','purpose','low','high','visit_time_context','evidence_version']
     conflicting=x.groupby(groups).winner.nunique().gt(1)
     audit['conflicting_pairs']=int(conflicting.sum())

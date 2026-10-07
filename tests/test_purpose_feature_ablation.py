@@ -43,3 +43,14 @@ def test_conflicting_labels_across_models_rejected():
     x.loc[3,'actual']=9
     with pytest.raises(ValueError):
         module().compare_predictions(x,'missing_as_zero_legacy')
+
+
+def test_experiment_invalidates_zero_and_missing_time_denominators():
+    h=pd.DataFrame({'quarter':[20253]*5,'admin_code':[1]*5,
+        'purpose':['food','cafe','study','shopping','leisure'],
+        'purpose_store_count':[1,0,0,0,0], 'purpose_store_share':[1,0,0,0,0],
+        'purpose_sales_amount':[10.,0.,float('nan'),0.,0.], 'purpose_sales_share':[1,0,0,0,0],
+        'purpose_time_fit_amount':[0.,0.,0.,0.,0.], 'purpose_time_fit_share':[0.]*5})
+    result=module().prepare_historical(h)
+    assert result.purpose_time_fit_share.iloc[0] == 0  # observed numerator0, positive denominator
+    assert result.purpose_time_fit_share.iloc[1:].isna().all()
