@@ -1,0 +1,188 @@
+{
+ "식사": [
+  {
+   "area_name": "청량리전통시장",
+   "area_type_name": "전통시장",
+   "primary_admin_name": "제기동",
+   "primary_district_name": "동대문구",
+   "a1": 0.99,
+   "n": 95,
+   "덜감": 0.59,
+   "거리": 1.22
+  },
+  {
+   "area_name": "금남시장",
+   "area_type_name": "전통시장",
+   "primary_admin_name": "금호2·3가동",
+   "primary_district_name": "성동구",
+   "a1": 0.98,
+   "n": 54,
+   "덜감": 0.47,
+   "거리": 4.07
+  },
+  {
+   "area_name": "창신골목시장",
+   "area_type_name": "전통시장",
+   "primary_admin_name": "창신2동",
+   "primary_district_name": "종로구",
+   "a1": 0.98,
+   "n": 66,
+   "덜감": 0.18,
+   "거리": 3.0
+  },
+  {
+   "area_name": "뚝도시장",
+   "area_type_name": "전통시장",
+   "primary_admin_name": "성수2가1동",
+   "primary_district_name": "성동구",
+   "a1": 0.98,
+   "n": 90,
+   "덜감": 0.57,
+   "거리": 4.44
+  },
+  {
+   "area_name": "동대문역사문화공원역 5번",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "장충동",
+   "primary_district_name": "중구",
+   "a1": 0.97,
+   "n": 52,
+   "덜감": 0.54,
+   "거리": 4.76
+  },
+  {
+   "area_name": "백학시장",
+   "area_type_name": "전통시장",
+   "primary_admin_name": "신당5동",
+   "primary_district_name": "중구",
+   "a1": 0.96,
+   "n": 92,
+   "덜감": 0.29,
+   "거리": 2.84
+  }
+ ],
+ "카페": [
+  {
+   "area_name": "경수초등학교",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "성수2가1동",
+   "primary_district_name": "성동구",
+   "a1": 0.98,
+   "n": 48,
+   "덜감": 0.57,
+   "거리": 4.44
+  },
+  {
+   "area_name": "고려대역 6번",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "제기동",
+   "primary_district_name": "동대문구",
+   "a1": 0.98,
+   "n": 17,
+   "덜감": 0.59,
+   "거리": 1.22
+  },
+  {
+   "area_name": "성수동카페거리",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "성수2가1동",
+   "primary_district_name": "성동구",
+   "a1": 0.93,
+   "n": 40,
+   "덜감": 0.57,
+   "거리": 4.44
+  },
+  {
+   "area_name": "장충단 고개",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "다산동",
+   "primary_district_name": "중구",
+   "a1": 0.88,
+   "n": 11,
+   "덜감": 0.5,
+   "거리": 4.64
+  },
+  {
+   "area_name": "경동고등학교",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "삼선동",
+   "primary_district_name": "성북구",
+   "a1": 0.87,
+   "n": 15,
+   "덜감": 0.57,
+   "거리": 3.06
+  },
+  {
+   "area_name": "광진구청",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "자양1동",
+   "primary_district_name": "광진구",
+   "a1": 0.86,
+   "n": 10,
+   "덜감": 0.58,
+   "거리": 5.07
+  }
+ ],
+ "여가문화": [
+  {
+   "area_name": "구의역",
+   "area_type_name": "발달상권",
+   "primary_admin_name": "구의1동",
+   "primary_district_name": "광진구",
+   "a1": 0.99,
+   "n": 84,
+   "덜감": 0.47,
+   "거리": 4.86
+  },
+  {
+   "area_name": "메가박스 상봉",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "면목2동",
+   "primary_district_name": "중랑구",
+   "a1": 0.99,
+   "n": 35,
+   "덜감": 0.27,
+   "거리": 1.98
+  },
+  {
+   "area_name": "중랑동부시장",
+   "area_type_name": "전통시장",
+   "primary_admin_name": "면목2동",
+   "primary_district_name": "중랑구",
+   "a1": 0.99,
+   "n": 31,
+   "덜감": 0.27,
+   "거리": 1.98
+  },
+  {
+   "area_name": "사가정역",
+   "area_type_name": "발달상권",
+   "primary_admin_name": "면목7동",
+   "primary_district_name": "중랑구",
+   "a1": 0.98,
+   "n": 25,
+   "덜감": 0.26,
+   "거리": 2.53
+  },
+  {
+   "area_name": "성신여대운정그린캠퍼스",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "미아동",
+   "primary_district_name": "강북구",
+   "a1": 0.98,
+   "n": 28,
+   "덜감": 0.41,
+   "거리": 5.76
+  },
+  {
+   "area_name": "사가정역 1번",
+   "area_type_name": "골목상권",
+   "primary_admin_name": "면목3·8동",
+   "primary_district_name": "중랑구",
+   "a1": 0.95,
+   "n": 21,
+   "덜감": 0.58,
+   "거리": 2.99
+  }
+ ]
+}

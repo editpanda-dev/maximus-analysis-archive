@@ -1,0 +1,395 @@
+{
+ "주의": "실제 공개 생활이동(동대문구 출발, 2025-12~2026-07) · SERP-v1(김건우, PR #8) 값 사용 · 이동 목적은 도착 시간대로 대신함",
+ "분석 행": 3872,
+ "상권 수": 780,
+ "안정성: 앞 4달 대 뒤 4달 순위 상관": {
+  "공부": 0.97,
+  "쇼핑": 0.97,
+  "식사": 0.975,
+  "여가문화": 0.914,
+  "카페": 0.97
+ },
+ "매출 기준과의 관계 (목적별)": {
+  "공부": {
+   "매출과 peer_ratio 순위 상관": -0.025,
+   "95% 구간": [
+    -0.09,
+    0.044
+   ],
+   "매출 기준 후보 중 실제로 덜 가는 곳(SERP 자격) 비율": 0.665,
+   "매출 기준이 아닌 곳 중 비율": 0.674,
+   "매출 기준 후보 수": 182
+  },
+  "쇼핑": {
+   "매출과 peer_ratio 순위 상관": -0.025,
+   "95% 구간": [
+    -0.096,
+    0.042
+   ],
+   "매출 기준 후보 중 실제로 덜 가는 곳(SERP 자격) 비율": 0.616,
+   "매출 기준이 아닌 곳 중 비율": 0.691,
+   "매출 기준 후보 수": 198
+  },
+  "식사": {
+   "매출과 peer_ratio 순위 상관": -0.027,
+   "95% 구간": [
+    -0.095,
+    0.039
+   ],
+   "매출 기준 후보 중 실제로 덜 가는 곳(SERP 자격) 비율": 0.726,
+   "매출 기준이 아닌 곳 중 비율": 0.758,
+   "매출 기준 후보 수": 157
+  },
+  "여가문화": {
+   "매출과 peer_ratio 순위 상관": -0.059,
+   "95% 구간": [
+    -0.13,
+    0.011
+   ],
+   "매출 기준 후보 중 실제로 덜 가는 곳(SERP 자격) 비율": 0.69,
+   "매출 기준이 아닌 곳 중 비율": 0.749,
+   "매출 기준 후보 수": 100
+  },
+  "카페": {
+   "매출과 peer_ratio 순위 상관": -0.025,
+   "95% 구간": [
+    -0.096,
+    0.045
+   ],
+   "매출 기준 후보 중 실제로 덜 가는 곳(SERP 자격) 비율": 0.628,
+   "매출 기준이 아닌 곳 중 비율": 0.681,
+   "매출 기준 후보 수": 129
+  }
+ },
+ "매출 기준과의 관계 (전체)": {
+  "순위 상관": -0.033,
+  "95% 구간": [
+   -0.062,
+   -0.002
+  ],
+  "매출 기준 후보 중 SERP 자격 비율": 0.662,
+  "그 밖": 0.712
+ },
+ "특징 (1 SD 높을 때 peer_ratio가 몇 배, 목적 고정)": {
+  "거리 km": {
+   "배수": 0.9,
+   "95% 구간": [
+    0.852,
+    0.952
+   ]
+  },
+  "대중교통 분": {
+   "배수": 1.028,
+   "95% 구간": [
+    0.963,
+    1.098
+   ]
+  },
+  "동대문구 안": {
+   "배수": 1.106,
+   "95% 구간": [
+    1.055,
+    1.164
+   ]
+  },
+  "전통시장": {
+   "배수": 0.977,
+   "95% 구간": [
+    0.947,
+    1.006
+   ]
+  },
+  "발달상권": {
+   "배수": 0.999,
+   "95% 구간": [
+    0.966,
+    1.034
+   ]
+  },
+  "log 점포 수": {
+   "배수": 0.973,
+   "95% 구간": [
+    0.939,
+    1.007
+   ]
+  },
+  "점포당 매출(log)": {
+   "배수": 0.985,
+   "95% 구간": [
+    0.947,
+    1.023
+   ]
+  },
+  "목적 점포 비율(백분위)": {
+   "배수": 1.009,
+   "95% 구간": [
+    0.992,
+    1.026
+   ]
+  },
+  "20대 유동인구 비중": {
+   "배수": 1.22,
+   "95% 구간": [
+    1.187,
+    1.257
+   ]
+  },
+  "프랜차이즈 비중": {
+   "배수": 0.971,
+   "95% 구간": [
+    0.94,
+    1.002
+   ]
+  },
+  "400m 내 역 수": {
+   "배수": 1.01,
+   "95% 구간": [
+    0.978,
+    1.045
+   ]
+  },
+  "21~24시 유동인구 비중": {
+   "배수": 0.916,
+   "95% 구간": [
+    0.889,
+    0.945
+   ]
+  }
+ },
+ "특징 모형 설명력 R2": 0.301,
+ "특징 행": 3872,
+ "리뷰 지표와 peer_ratio 순위 상관 (식사, 20대, 리뷰 가게 10곳 이상)": {
+  "store_pop_top3_pct": {
+   "상관": 0.106,
+   "95% 구간": [
+    0.027,
+    0.187
+   ]
+  },
+  "low_review_share": {
+   "상관": -0.107,
+   "95% 구간": [
+    -0.189,
+    -0.024
+   ]
+  },
+  "revisit_share": {
+   "상관": -0.294,
+   "95% 구간": [
+    -0.37,
+    -0.215
+   ]
+  },
+  "share_느좋": {
+   "상관": 0.231,
+   "95% 구간": [
+    0.153,
+    0.306
+   ]
+  },
+  "share_가성비 혼밥": {
+   "상관": 0.119,
+   "95% 구간": [
+    0.031,
+    0.207
+   ]
+  },
+  "share_단체 회식": {
+   "상관": 0.005,
+   "95% 구간": [
+    -0.078,
+    0.092
+   ]
+  },
+  "hidden_share": {
+   "상관": -0.184,
+   "95% 구간": [
+    -0.264,
+    -0.104
+   ]
+  }
+ },
+ "리뷰 분석 상권 수": 550,
+ "거리 구간별 peer_ratio 중앙값": {
+  "(0, 3]": 0.988,
+  "(3, 6]": 0.683,
+  "(6, 9]": 0.621,
+  "(9, 13]": 0.52
+ },
+ "동대문구 안 / 밖 중앙값": [
+  1.167,
+  0.639
+ ],
+ "예시: 목적에 맞는데 덜 가는 상권": {
+  "공부": [
+   {
+    "area_name": "굽은다리역 3번",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.21,
+    "under_months": 8,
+    "transit_min": 37.71
+   },
+   {
+    "area_name": "명일역",
+    "primary_district_name": "강동구",
+    "area_type_name": "발달상권",
+    "peer_ratio": 0.24,
+    "under_months": 8,
+    "transit_min": 33.86
+   },
+   {
+    "area_name": "둔촌2동주민센터",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.29,
+    "under_months": 8,
+    "transit_min": 38.63
+   },
+   {
+    "area_name": "숭인시장",
+    "primary_district_name": "강북구",
+    "area_type_name": "전통시장",
+    "peer_ratio": 0.29,
+    "under_months": 8,
+    "transit_min": 27.9
+   }
+  ],
+  "쇼핑": [
+   {
+    "area_name": "둔촌동역 1번(한산중학교)",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.2,
+    "under_months": 8,
+    "transit_min": 38.06
+   },
+   {
+    "area_name": "명일역",
+    "primary_district_name": "강동구",
+    "area_type_name": "발달상권",
+    "peer_ratio": 0.24,
+    "under_months": 8,
+    "transit_min": 33.86
+   },
+   {
+    "area_name": "중랑역 1번",
+    "primary_district_name": "중랑구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.25,
+    "under_months": 8,
+    "transit_min": 23.84
+   },
+   {
+    "area_name": "암사역 3번(천호동자전거거리)",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.26,
+    "under_months": 8,
+    "transit_min": 38.35
+   }
+  ],
+  "식사": [
+   {
+    "area_name": "명일역",
+    "primary_district_name": "강동구",
+    "area_type_name": "발달상권",
+    "peer_ratio": 0.25,
+    "under_months": 8,
+    "transit_min": 33.86
+   },
+   {
+    "area_name": "둔촌동역 1번(한산중학교)",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.26,
+    "under_months": 8,
+    "transit_min": 38.06
+   },
+   {
+    "area_name": "암사역 1번",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.27,
+    "under_months": 8,
+    "transit_min": 38.8
+   },
+   {
+    "area_name": "홍제역",
+    "primary_district_name": "서대문구",
+    "area_type_name": "발달상권",
+    "peer_ratio": 0.29,
+    "under_months": 8,
+    "transit_min": 35.62
+   }
+  ],
+  "여가문화": [
+   {
+    "area_name": "둔촌2동주민센터",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.19,
+    "under_months": 8,
+    "transit_min": 38.63
+   },
+   {
+    "area_name": "상계역",
+    "primary_district_name": "노원구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.19,
+    "under_months": 8,
+    "transit_min": 32.88
+   },
+   {
+    "area_name": "신금호역 골목형상점가",
+    "primary_district_name": "성동구",
+    "area_type_name": "전통시장",
+    "peer_ratio": 0.22,
+    "under_months": 8,
+    "transit_min": 23.12
+   },
+   {
+    "area_name": "암사역 1번",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.23,
+    "under_months": 8,
+    "transit_min": 38.8
+   }
+  ],
+  "카페": [
+   {
+    "area_name": "둔촌동역 1번(한산중학교)",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.2,
+    "under_months": 8,
+    "transit_min": 38.06
+   },
+   {
+    "area_name": "굽은다리역 3번",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.21,
+    "under_months": 8,
+    "transit_min": 37.71
+   },
+   {
+    "area_name": "암사역 3번(천호동자전거거리)",
+    "primary_district_name": "강동구",
+    "area_type_name": "골목상권",
+    "peer_ratio": 0.26,
+    "under_months": 8,
+    "transit_min": 38.35
+   },
+   {
+    "area_name": "오금역",
+    "primary_district_name": "송파구",
+    "area_type_name": "발달상권",
+    "peer_ratio": 0.27,
+    "under_months": 8,
+    "transit_min": 37.93
+   }
+  ]
+ }
+}
