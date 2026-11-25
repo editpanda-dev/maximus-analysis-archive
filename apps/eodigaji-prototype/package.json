@@ -7,6 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
+    "test:routes": "node --experimental-strip-types --test tests/routeDetails.test.mjs tests/RouteJourney.test.cjs tests/PurposePlaceSection.test.cjs tests/purposeSelection.test.mjs tests/planningClient.test.mjs tests/placeGroups.test.mjs tests/authSession.test.mjs",
     "format": "oxfmt"
   },
   "dependencies": {

@@ -463,7 +463,6 @@ def test_thirty_minute_recommendations_exclude_routes_shorter_than_twenty_minute
     result = run(service.recommend(valid_request(max_travel_time_minutes=30)))
 
     assert [item.place_name for item in result.recommendations] == [
-        "20분 카페",
         "30분 카페",
     ]
 
@@ -595,7 +594,7 @@ def test_route_concurrency_and_result_count_cannot_exceed_product_caps():
             self.peak_in_flight = max(self.peak_in_flight, self.in_flight)
             await asyncio.sleep(0.01)
             self.in_flight -= 1
-            return route(20)
+            return route(21)
 
     client = CountingClient()
     service = KakaoTransitRecommendationService(

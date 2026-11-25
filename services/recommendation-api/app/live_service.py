@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from .kakao_client import KakaoClient, KakaoProviderError
 from .district_service import build_district_recommendations
+from .commercial_areas import CommercialAreaIndex, load_commercial_areas
 from .live_models import (
     DistrictCandidate,
     KakaoPlace,
@@ -13,6 +14,8 @@ from .live_models import (
     LiveRecommendationRequest,
     LiveRecommendationResponse,
     RouteStep,
+    AreaRecommendation,
+    LiveAreaRecommendationResponse,
 )
 
 
@@ -24,6 +27,17 @@ PURPOSE_KEYWORDS = {
     "culture": "문화시설",
     "rest": "휴식",
     "study": "스터디카페",
+    "leisure": "문화시설",
+}
+PURPOSE_LABELS = {
+    "food": "식사",
+    "cafe": "카페",
+    "date": "데이트",
+    "shopping": "쇼핑",
+    "culture": "문화·전시",
+    "rest": "산책·휴식",
+    "study": "공부",
+    "leisure": "여가·문화",
 }
 LIMITATIONS = (
     "카카오 대중교통 경로를 우선 사용합니다. 카카오가 경로를 제공하지 않는 가까운 장소는 "
@@ -52,11 +66,23 @@ class KakaoTransitRecommendationService:
             4, max(1, maximum_concurrent_routes)
         )
         self._maximum_recommendations = min(5, max(1, maximum_recommendations))
+        self._route_semaphore = asyncio.Semaphore(self._maximum_concurrent_routes)
 
     async def recommend(
         self, request: LiveRecommendationRequest
     ) -> LiveRecommendationResponse:
-        eligible = await self._eligible_recommendations(request)
+        if len(request.purposes) > 1:
+            unique = {}
+            for purpose in request.purposes:
+                single = LiveRecommendationRequest(**{**request.model_dump(exclude={'purposes'}), 'purpose':purpose})
+                for place in await self._eligible_recommendations(single):
+                    key = (place.place_name, place.destination_latitude, place.destination_longitude)
+                    if key not in unique:
+                        unique[key] = place
+                    unique[key].matched_purposes.append(purpose)
+            eligible = sorted(unique.values(), key=lambda p:(-len(p.matched_purposes),p.expected_travel_time_seconds,p.place_name))
+        else:
+            eligible = await self._eligible_recommendations(request)
         recommendations = eligible[: self._maximum_recommendations]
 
         return LiveRecommendationResponse(
@@ -70,40 +96,116 @@ class KakaoTransitRecommendationService:
     async def recommend_districts(
         self, request: LiveRecommendationRequest
     ) -> LiveDistrictRecommendationResponse:
-        eligible = await self._eligible_recommendations(request)
-        candidates = await self._district_candidates(eligible)
+        selected = request.purposes or [request.purpose]
+        # Use the same route semaphore for all purposes within one request.
+        purpose_slots = asyncio.Semaphore(2)
+        async def for_purpose(purpose):
+            async with purpose_slots:
+                single = LiveRecommendationRequest(
+                    **{**request.model_dump(exclude={'purposes'}), 'purpose': purpose}
+                )
+                eligible = await self._eligible_recommendations(single)
+                for place in eligible:
+                    place.matched_purposes = [purpose]
+                return eligible, await self._district_candidates(eligible)
+        batches = await asyncio.gather(*(for_purpose(purpose) for purpose in selected))
+        candidates = [candidate for _, batch in batches for candidate in batch]
         districts = build_district_recommendations(candidates)
+        for district in districts:
+            travel_minutes = math.ceil(district.fastest_travel_time_seconds / 60)
+            labels = '·'.join(PURPOSE_LABELS[p] for p in selected if p in district.matched_purposes)
+            coverage = '선택 목적 모두' if len(district.matched_purposes) == len(selected) else '선택 목적 일부만'
+            district.recommendation_reason = (
+                f"{request.origin_name}에서 대표 장소까지 약 {travel_minutes}분이며, "
+                f"{labels} 검색 후보 중 이동시간 조건을 충족한 장소 {district.place_count}곳이 있어요."
+                + (f" {coverage} 확인됐어요." if len(selected)>1 else '')
+            )
 
         return LiveDistrictRecommendationResponse(
             result_status="ok" if districts else "no_eligible_candidates",
             queried_at=datetime.now(timezone.utc),
-            eligible_count=len(eligible),
+            eligible_count=len({(p.place_name,p.destination_latitude,p.destination_longitude) for batch,_ in batches for p in batch}),
             districts=districts,
             limitations=LIMITATIONS,
         )
 
-    async def _eligible_recommendations(
-        self, request: LiveRecommendationRequest
-    ) -> list[LiveRecommendation]:
-        request = LiveRecommendationRequest.model_validate(request.model_dump())
-        places = await self._client.search_places(
-            keyword=PURPOSE_KEYWORDS[request.purpose],
-            longitude=request.origin_longitude,
-            latitude=request.origin_latitude,
+    async def recommend_areas(
+        self, request: LiveRecommendationRequest, *, area_index: CommercialAreaIndex | None = None
+    ) -> LiveAreaRecommendationResponse:
+        request = LiveRecommendationRequest.model_validate(request.model_dump(exclude_unset=True))
+        index = area_index if area_index is not None else load_commercial_areas()
+        selected = request.purposes or [request.purpose]
+        slots = asyncio.Semaphore(2)
+
+        async def for_purpose(purpose):
+            async with slots:
+                single = LiveRecommendationRequest(**{**request.model_dump(exclude={'purposes'}),'purpose':purpose})
+                places = await self._eligible_recommendations(single, area_index=index)
+                candidates = []
+                for place in places:
+                    place.matched_purposes = [purpose]
+                    for area in index.containing(place.destination_longitude, place.destination_latitude):
+                        candidates.append(DistrictCandidate(district_code=area.code,district_name=area.name,place=place))
+                return candidates
+
+        batches = await asyncio.gather(*(for_purpose(purpose) for purpose in selected))
+        by_code = {}
+        for batch in batches:
+            for candidate in batch:
+                by_code.setdefault(candidate.district_code, []).append(candidate)
+        groups = []
+        for code, candidates in by_code.items():
+            group = build_district_recommendations(candidates, maximum_districts=1)[0]
+            groups.append(AreaRecommendation(**group.model_dump(), area_code=code, area_name=group.district_name))
+        groups.sort(key=lambda group:(-len(group.matched_purposes),group.fastest_travel_time_seconds,-group.place_count,group.area_code))
+        top = groups[:5]
+
+        async def describe(group):
+            place = group.places[0]
+            async with self._route_semaphore:
+                dong = await self._client.administrative_district(longitude=place.destination_longitude,latitude=place.destination_latitude)
+            group.district_name = dong.name if dong else '행정동 미확인'
+            labels = '·'.join(PURPOSE_LABELS[p] for p in selected if p in group.matched_purposes)
+            partial = ' 선택 목적 일부만 확인됐어요.' if len(group.matched_purposes)<len(selected) else ''
+            group.recommendation_reason = (
+                f'{group.area_name} 경계 안에서 {labels} 검색 후보 {group.place_count}곳을 찾았어요. '
+                f'대표 점포까지 약 {math.ceil(group.fastest_travel_time_seconds/60)}분이에요.'+partial
+            )
+        await asyncio.gather(*(describe(group) for group in top))
+        unique_places={(c.place.place_name,c.place.destination_longitude,c.place.destination_latitude) for batch in batches for c in batch}
+        return LiveAreaRecommendationResponse(
+            result_status='ok' if top else 'no_eligible_candidates',
+            queried_at=datetime.now(timezone.utc), eligible_count=len(unique_places),districts=top,
+            limitations=LIMITATIONS+' 786개 공식 상권 경계 안의 검색 후보만 표시하며, 전체 입점 점포 목록은 아닙니다. 행정동명은 대표 점포 위치 기준입니다.'
         )
-        if not places:
+
+    async def _eligible_recommendations(
+        self, request: LiveRecommendationRequest, *, area_index: CommercialAreaIndex | None = None
+    ) -> list[LiveRecommendation]:
+        # Legacy single-purpose callers may not send the new purposes field.
+        request = LiveRecommendationRequest.model_validate(request.model_dump(exclude_unset=True))
+        keywords = ['문화시설', '공원'] if request.purpose == 'leisure' else [PURPOSE_KEYWORDS[request.purpose]]
+        batches = await asyncio.gather(*(self._client.search_places(
+            keyword=keyword, longitude=request.origin_longitude,
+            latitude=request.origin_latitude) for keyword in keywords))
+        places = list({p.id:p for batch in batches for p in batch}.values())
+        if area_index is not None:
+            places = [p for p in places if area_index.containing(p.longitude,p.latitude)]
+        if not places and area_index is None:
             return []
         eligible = await self._eligible_places(request=request, places=places)
         if eligible:
             return eligible
 
         expanded_places = await self._expanded_search_places(request)
+        if area_index is not None:
+            expanded_places = [p for p in expanded_places if area_index.containing(p.longitude,p.latitude)]
         return await self._eligible_places(request=request, places=expanded_places)
 
     async def _eligible_places(
         self, *, request: LiveRecommendationRequest, places: list[KakaoPlace]
     ) -> list[LiveRecommendation]:
-        semaphore = asyncio.Semaphore(self._maximum_concurrent_routes)
+        semaphore = self._route_semaphore
 
         async def recommendation_for(
             place: KakaoPlace,
@@ -126,7 +228,7 @@ class KakaoTransitRecommendationService:
                 route = self._nearby_walking_route(request=request, place=place)
             if route is None:
                 return None
-            if route.duration_seconds < self._minimum_travel_time_seconds(request):
+            if route.duration_seconds <= self._minimum_travel_time_seconds(request) and request.max_travel_time_minutes > 10:
                 return None
             if route.duration_seconds > request.max_travel_time_minutes * 60:
                 return None
@@ -156,7 +258,7 @@ class KakaoTransitRecommendationService:
     async def _expanded_search_places(
         self, request: LiveRecommendationRequest
     ) -> list[KakaoPlace]:
-        keyword = PURPOSE_KEYWORDS[request.purpose]
+        keywords = ['문화시설', '공원'] if request.purpose == 'leisure' else [PURPOSE_KEYWORDS[request.purpose]]
         searches = await asyncio.gather(
             *(
                 self._client.search_places(
@@ -164,6 +266,7 @@ class KakaoTransitRecommendationService:
                     longitude=longitude,
                     latitude=latitude,
                 )
+                for keyword in keywords
                 for longitude, latitude in self._travel_time_ring_centers(request)
             )
         )
@@ -184,7 +287,7 @@ class KakaoTransitRecommendationService:
         )
         for offset_minutes in SEARCH_RING_OFFSETS_FROM_WINDOW_START_MINUTES:
             radius_radians = (
-                (window_start_minutes + offset_minutes)
+                max(0, window_start_minutes + offset_minutes)
                 * SEARCH_RING_METERS_PER_MINUTE
                 / EARTH_RADIUS_METERS
             )

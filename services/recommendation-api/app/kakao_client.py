@@ -38,7 +38,8 @@ class KakaoClient:
         self._routing_api_base_url = routing_api_base_url.rstrip("/")
 
     async def search_places(
-        self, *, keyword: str, longitude: float, latitude: float
+        self, *, keyword: str, longitude: float, latitude: float,
+        rect: tuple[float,float,float,float] | None = None,
     ) -> list[KakaoPlace]:
         response = await self._http_client.get(
             f"{self._local_api_base_url}/v2/local/search/keyword.json",
@@ -47,9 +48,11 @@ class KakaoClient:
                 "query": keyword,
                 "x": longitude,
                 "y": latitude,
-                "radius": 10_000,
+                **({'rect': ','.join(str(v) for v in rect)} if rect is not None else {'radius':10_000}),
                 "sort": "distance",
                 "size": 15,
+                **({'category_group_code': {'맛집':'FD6', '카페':'CE7', '문화시설':'CT1'}[keyword]}
+                   if keyword in {'맛집','카페','문화시설'} else {}),
             },
         )
         self._raise_for_provider_error(response)
@@ -128,6 +131,15 @@ class KakaoClient:
         try:
             response.raise_for_status()
         except httpx.HTTPStatusError as error:
+            # Kakao can report exhausted quota as HTTP 400 with code -10.
+            # Do not let the service mistake it for one unsupported route pair.
+            if response.status_code == 400:
+                try:
+                    payload = response.json()
+                except ValueError:
+                    payload = None
+                if isinstance(payload, dict) and payload.get('code') in (-10, '-10'):
+                    raise KakaoProviderError(429) from error
             raise KakaoProviderError(error.response.status_code) from error
 
     @staticmethod
@@ -139,6 +151,8 @@ class KakaoClient:
             or document.get("address_name", ""),
             longitude=float(document["x"]),
             latitude=float(document["y"]),
+            category_name=document.get('category_name', ''),
+            category_group_code=document.get('category_group_code', ''),
         )
 
     @classmethod

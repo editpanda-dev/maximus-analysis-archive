@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv
+venv
+data
+tests
+__pycache__
+**/__pycache__
+.pytest_cache
+*.sqlite3
+*.db
+!app/assets/store_catalog.sqlite3

@@ -42,3 +42,7 @@ tmp/
 .DS_Store
 .idea/
 .vscode/
+
+# Local archive of superseded outputs
+_archive/
+.vercel
