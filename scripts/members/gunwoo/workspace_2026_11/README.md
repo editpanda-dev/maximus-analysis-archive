@@ -57,3 +57,19 @@
 | `llm_judge/` | Jev·LLM·임베딩 판정 비교, Jev 전체 실행 |
 
 `build_label_round.py`는 저장소 `scripts/store_level/build_keyword_theme_map_v0.py`의 테마 사전을 import한다.
+
+## 11-26 ~ 11-29 추가 (세렌디피티·리뷰 NLP 1차 마무리)
+
+문서: `docs/serendipity_nlp_wrapup/README.md` (에이전트용 인계 `AGENT_HANDOFF.md`)
+
+| 스크립트 | 하는 일 |
+|---|---|
+| `hidden_area_combined_v1.py` | 숨은 상권 결합안. **11-29 A1 분모를 같은 4분기 5개 목적 점포 합으로 수정** |
+| `build_tags_v6.py` | R7 공동 라벨(장한별·김건우 각 30문항)을 v5.1에 반영. 합의만 확정, 이견 보류. 재학습 후보 비교표도 만듦 |
+| `pick_stores_by_purpose.py` | 상권마다 혼밥·회식·데이트 목적 카드(점포·목적 중복 없이). `--area-code`, `--out` |
+| `pick_vibe_by_origin.py` | 출발동 SERP 상위 상권 + 숨은 느좋 가게 출력 |
+| `review_evidence.py` | (실험, 기본 경로에서 뺌) Kiwi 문장 분리로 목적 단서가 있는 리뷰 발췌 연결 |
+| `eval_menu_price_v1.py` | 업종 대비 메뉴 가격 피처가 태그를 개선하는지 검증 |
+| `build_r6_group_random.py` | 6회차 단체 회식 층화 무작위 30곳 후보(응답 미수집) |
+| `build_tag_audit_sample.py` | 독립 검증용 150곳 블라인드 평가표(태그 5 × 상태 3 × 10곳) |
+| `build_tags_v5_1.py` | v5.1(단체 회식 보정·감성 모임 배타) 최신본 |

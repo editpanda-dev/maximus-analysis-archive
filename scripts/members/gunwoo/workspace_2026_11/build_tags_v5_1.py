@@ -32,6 +32,23 @@ def split(s):
     return [t for t in s.split("|") if t]
 
 
+def confirmed_for_cards(current, before):
+    """표시용 배타 처리 전의 목적별 확정 태그를 복원한다."""
+    before = before.reindex(current.index)
+    original = before.tags.fillna("").map(split)
+    ambiguous = before.ambiguous.fillna("").map(split)
+    group_pass = original.map(lambda tags: G in tags)
+    mood_pass = original.map(lambda tags: M in tags) | (
+        group_pass & ambiguous.map(lambda tags: M in tags) & current[f"p_{M}"].ge(0.7)
+    )
+    tags = current.tags.fillna("").map(split)
+    for tag, passed in [(G, group_pass), (M, mood_pass)]:
+        for sid in tags.index[passed]:
+            if tag not in tags.at[sid]:
+                tags.at[sid].append(tag)
+    return tags.map("|".join)
+
+
 def main():
     v = pd.read_csv(SRC, keep_default_na=False, index_col=0)
     gs = v.group_score.astype(float)
