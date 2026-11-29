@@ -60,7 +60,9 @@ def load():
 
 def a1(x):
     """경험적 베이즈 수축한 목적 점포 비율과 k (ABC 3단계)."""
-    n, N = x.purpose_store_count.fillna(0), x.store_count_total.clip(lower=1)
+    # 분자·분모를 같은 분기(2025 4분기, 5개 목적 점포)로 맞춘다. store_count_total은 4개 분기 합 × 전 업종이라 섞으면 안 된다(11-29 수정).
+    n = x.purpose_store_count.fillna(0)
+    N = (n / x.purpose_store_share.where(x.purpose_store_share > 0)).fillna(x.store_count_total / 4).clip(lower=1)
     m = N >= 30
     p, mu = n[m] / N[m], n[m].sum() / N[m].sum()
     v = np.average((p - mu) ** 2, weights=N[m]) - mu * (1 - mu) * np.mean(1 / N[m])

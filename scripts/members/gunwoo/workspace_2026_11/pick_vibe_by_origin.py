@@ -2,7 +2,7 @@
 """출발동 기준 의외성 상권 top N과 상권별 '숨은 느좋' 가게 (2026-11-24).
 
 상권: SERP-v1 순위 파일(목적·연령)에서 추천 자격(eligible) 있고, 출발동에서 대중교통 MAX_MIN분 안인 곳을 mmr_rank 순으로.
-가게: v5 느좋 = True, 제외 아님, 프랜차이즈 아님, 네이버 방문자 리뷰 수 ≤ REVIEW_CAP(유명한 곳은 '숨은'이 아님).
+가게: v6 느좋 = True, 제외 아님, 프랜차이즈 아님, 네이버 방문자 리뷰 수 ≤ REVIEW_CAP.
   REVIEW_CAP 기본 1,000 = 서울 식사 점포 리뷰 수 상위 약 15% 경계(중앙값 277).
 실행: ~/.venvs/maximus/bin/python 분석/pick_vibe_by_origin.py [순위파일] [출발동코드] [목적] [연령]
   예) ... serendipity_ranking_v1_2_1106089.csv 1106089 식사 20대
@@ -12,12 +12,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from build_tags_v6 import TAG_SNAPSHOT
+
 ROOT = Path(__file__).resolve().parents[1]
 EN = ROOT / "데이터/가공/elastic_net"
 TOP_N, MAX_MIN, REVIEW_CAP, SHOW = 5, 30, 1000, 6
 
 
-def main(rank_file="serendipity_ranking_v1_2.csv", origin="1106089", purpose="식사", age="20대"):
+def main(rank_file="serendipity_ranking_v1_2.csv", origin="1106089", purpose="식사", age="20대", tag_file=TAG_SNAPSHOT):
     s = pd.read_csv(EN / rank_file, dtype={"area_code": str})
     tt = pd.read_csv(ROOT / "데이터/가공/od_eval/transit_time_origin_area.csv", dtype={"origin": str, "area_code": str})
     tt = tt[tt.origin == origin].set_index("area_code").transit_min
@@ -26,7 +28,7 @@ def main(rank_file="serendipity_ranking_v1_2.csv", origin="1106089", purpose="�
     top = x[x.eligible & (x.min_from_origin <= MAX_MIN)].sort_values("mmr_rank").head(TOP_N)
 
     sa = pd.read_csv(ROOT / "데이터/가공/naver_reviews/dining_store_by_area.csv", dtype={"area_code": str})
-    tg = pd.read_csv(ROOT / "데이터/가공/store_level/store_tags_v5.csv", keep_default_na=False, index_col=0)
+    tg = pd.read_csv(tag_file, keep_default_na=False, index_col=0)
     print(f"# {rank_file} · 출발 {origin} · {purpose}·{age} · {MAX_MIN}분 안 · 가게 리뷰 ≤ {REVIEW_CAP:,} · 프랜차이즈 제외")
     for i, a in enumerate(top.itertuples(), 1):
         u = sa[(sa.area_code == a.area_code) & (sa.usable.astype(str) == "True")].set_index("store_id")

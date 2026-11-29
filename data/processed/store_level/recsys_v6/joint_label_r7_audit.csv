@@ -1,0 +1,31 @@
+﻿store_id,tag,selection,selection_score,old_label,answer_장한별,answer_김건우,decision,before,after
+semas:MA010120220805188756,느좋,r5_disagreement,0.0668592200103552,1.0,no,no,no,unassigned,no
+semas:MA010120220804531626,느좋,r5_disagreement,0.0863685153952834,1.0,no,no,no,unassigned,no
+semas:MA010120220812893111,느좋,r5_disagreement,0.1570605092002885,1.0,yes,no,review,unassigned,review
+semas:MA010120220800040484,느좋,unlabeled_boundary,0.5,,no,no,no,review,no
+semas:MA010120220800041986,느좋,unlabeled_boundary,0.5,,no,no,no,review,no
+semas:MA010120220808301697,느좋,unlabeled_boundary,0.5,,yes,yes,yes,review,yes
+semas:MA0101202601A0043551,감성 모임,r5_disagreement,0.1731195161746311,1.0,yes,no,review,unassigned,review
+semas:MA0101202412A0084541,감성 모임,r5_disagreement,0.8003183156659477,0.0,yes,no,review,no,review
+semas:MA010120220811789045,감성 모임,r5_disagreement,0.7562413605365996,0.0,yes,no,review,unassigned,review
+semas:MA0101202509A0042629,감성 모임,unlabeled_boundary,0.5,,yes,yes,yes,review,yes
+semas:MA010120220813032111,감성 모임,unlabeled_boundary,0.499,,no,no,no,no,no
+semas:MA0101202506A0002405,감성 모임,unlabeled_boundary,0.501,,no,no,no,no,no
+semas:MA010120220802779680,데이트·기념일,r5_disagreement,0.3323324565794529,1.0,no,yes,review,unassigned,review
+semas:MA0101202512A0023136,데이트·기념일,r5_disagreement,0.3477074823181021,1.0,yes,no,review,unassigned,review
+semas:MA010120220810962357,데이트·기념일,r5_disagreement,0.4231520654876401,1.0,yes,yes,yes,review,yes
+semas:MA0101202503A0066206,데이트·기념일,unlabeled_boundary,0.5,,no,no,no,review,no
+semas:MA0101202507A0037364,데이트·기념일,unlabeled_boundary,0.5,,yes,yes,yes,review,yes
+semas:MA0101202509A0015287,데이트·기념일,unlabeled_boundary,0.5,,yes,yes,yes,review,yes
+semas:MA0101202602A0013028,가성비 혼밥,r5_disagreement,0.8637457028273192,0.0,yes,no,review,unassigned,review
+semas:MA010120220806284617,가성비 혼밥,r5_disagreement,0.7317117272933449,0.0,yes,no,review,review,review
+semas:MA010120220803936905,가성비 혼밥,r5_disagreement,0.7156849663643078,0.0,no,no,no,unassigned,no
+semas:MA010120220800025250,가성비 혼밥,unlabeled_boundary,0.501,,yes,no,review,review,review
+semas:MA0101202302A0068581,가성비 혼밥,unlabeled_boundary,0.496,,yes,yes,yes,review,yes
+semas:MA010120220813103921,가성비 혼밥,unlabeled_boundary,0.506,,yes,no,review,review,review
+semas:MA010120220804387685,단체 회식,r5_disagreement,0.6628018729771789,0.0,yes,yes,yes,yes,yes
+semas:MA0101202311A0101762,단체 회식,r5_disagreement,0.6340381695679513,0.0,yes,yes,yes,yes,yes
+semas:MA010120220813178480,단체 회식,r5_disagreement,0.6121318898812963,0.0,yes,no,review,review,review
+semas:MA010120220800030528,단체 회식,unlabeled_boundary,0.5,,yes,yes,yes,review,yes
+semas:MA010120220800037281,단체 회식,unlabeled_boundary,0.5,,no,no,no,review,no
+semas:MA010120220800040321,단체 회식,unlabeled_boundary,0.5,,no,no,no,no,no

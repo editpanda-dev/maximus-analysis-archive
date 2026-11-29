@@ -1,4 +1,4 @@
-# 숨은 상권 결합안 v1 결과 (2026-11-25)
+# 숨은 상권 결합안 v1 결과 (2026-11-25, A1 분모 수정 2026-11-29)
 
 설명: `docs/serendipity/hidden_area_combined_v1.md`. 만든 스크립트: `scripts/members/gunwoo/workspace_2026_11/hidden_area_combined_v1.py`.
 
