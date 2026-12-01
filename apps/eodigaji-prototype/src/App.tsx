@@ -5,7 +5,7 @@ import {
   purposes,
   searchOrigins,
   recommendations,
-  registerFeedbackSnapshot,
+  attachPlacesToSnapshot,
   type Origin,
   type District,
   type Place,
@@ -291,7 +291,7 @@ export default function App() {
       latestDistricts.current=updated
       setResult(current=>current ? {...current,districts:updated}:current)
       if(snapshot) {
-        const loggingNotice=await registerFeedbackSnapshot(snapshot.origin,snapshot.purpose,snapshot.time,updated)
+        const loggingNotice=await attachPlacesToSnapshot(index+1,area.area_code,places)
         if(generation===contextVersion.current && version===detailVersion.current && loggingNotice)setDetailError('학습 기록 저장 실패 — 점포 탐색과 길찾기는 이용할 수 있어요.')
       }
     } catch(e) {
@@ -680,7 +680,7 @@ export default function App() {
                       </div>
                       {!result.demo && !district.places_loaded && <div className="planning-summary"><p>저장된 공공 점포 데이터에서 목적에 맞는 점포를 이름순으로 보여드려요. 점포별 추천 순위는 없어요.</p><button className="planning-action" disabled={placesBusy} onClick={()=>void browseArea(selectedIndex)}>{placesBusy?'점포를 불러오고 있어요…':'목적에 맞는 점포 목록 보기'}</button></div>}
                       {district.places_loaded && !district.places.length && <p className="area-membership-note">조건에 맞는 점포를 찾지 못했어요. 다른 상권이나 목적을 선택해 주세요.</p>}
-                      {district.area_name && <p className="area-membership-note">{district.area_name} 경계 안의 목적별 등록 점포예요. 공공데이터 2026년 6월 기준·이름순이며 현재 영업 여부는 미확인이에요. 방문 전 카카오맵에서 확인해 주세요.</p>}
+                      {district.area_name && <p className="area-membership-note">{district.area_name} 경계 안의 목적별 등록 점포예요. 공공데이터 2026년 6월 기준이에요. 식사 점포는 리뷰 태그가 붙은 곳을 먼저, 나머지는 이름순으로 보여줘요. 현재 영업 여부는 미확인이에요. 방문 전 카카오맵에서 확인해 주세요.</p>}
                       {(district.places_loaded || result.demo) && groupPlacesByPurpose(district.places,resultPurpose).map(group=>(
                         <PurposePlaceSection key={`${district.area_code}-${group.purpose}`} label={selectedPurposeLabel([group.purpose])} count={group.entries.length} multiple={resultPurpose.length>1}>
                         {district.places_loaded && !group.entries.length && <p className="area-membership-note">저장된 자료에 이 상권의 {selectedPurposeLabel([group.purpose])} 점포가 없어요. 실제 점포가 없다는 뜻은 아니에요.</p>}
@@ -703,6 +703,7 @@ export default function App() {
                               {p.category_name ? <span>{p.category_name}</span> : null}
                               <span>{p.address}{p.location_detail ? ` · ${p.location_detail}` : ''}</span>
                               {p.matched_purposes?.length ? <span>{selectedPurposeLabel(p.matched_purposes)}</span> : null}
+                              {p.review_tags?.length ? <span className="place-tags" aria-label="리뷰 태그">{p.review_tags.map(t=><em key={t}>{t}</em>)}</span> : null}
                             </div>
                             <Icon name="chevron" size={17} />
                           </button>

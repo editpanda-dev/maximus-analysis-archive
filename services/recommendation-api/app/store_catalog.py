@@ -1,10 +1,20 @@
 """Read-only, spatially prejoined public store inventory. No provider calls."""
 import json
 import sqlite3
+from functools import lru_cache
 from pathlib import Path
 from .local_planning import BrowsePlace
 
 CATALOG_PATH=Path(__file__).with_name('assets')/'store_catalog.sqlite3'
+TAGS_PATH=Path(__file__).with_name('assets')/'store_tags.json'
+
+
+@lru_cache(maxsize=1)
+def load_review_tags(path=TAGS_PATH):
+    """{소상공인 상가 ID: [리뷰 태그]}. 자산이 없으면 빈 사전 (태그 없이 동작)."""
+    path=Path(path)
+    if not path.exists(): return {}
+    return json.loads(path.read_text(encoding='utf-8')).get('tags',{})
 
 
 def classify_store(major, middle, minor):
@@ -32,7 +42,7 @@ def classify_store(major, middle, minor):
 
 
 class StoreCatalog:
-    def __init__(self,path=CATALOG_PATH): self.path=Path(path)
+    def __init__(self,path=CATALOG_PATH,tags=None): self.path=Path(path); self.tags=load_review_tags() if tags is None else tags
 
     def purpose_counts(self):
         counts={}
@@ -72,9 +82,13 @@ class StoreCatalog:
         for row in rows:
             matched=[p for p in selected if p in json.loads(row['purposes'])]
             if matched:
-                results.append(BrowsePlace(place_id=row['place_id'],place_name=row['place_name'],address=row['address'],
+                ids=json.loads(row['source_place_ids']) if 'source_place_ids' in row.keys() else [row['place_id']]
+                tags=next((self.tags[i] for i in [row['place_id'],*ids] if i in self.tags),[]) if 'food' in matched else []
+                results.append(BrowsePlace(place_id=row['place_id'],place_name=row['place_name'],address=row['address'],review_tags=tags,
                     destination_longitude=row['longitude'],destination_latitude=row['latitude'],
                     category_name=row['category_name'],subcategory=row['subcategory'],matched_purposes=matched,
                     location_detail=row['location_detail'] if 'location_detail' in row.keys() else '',
-                    source_place_ids=json.loads(row['source_place_ids']) if 'source_place_ids' in row.keys() else [row['place_id']]))
+                    source_place_ids=ids))
+        # 리뷰 태그가 붙은 식사 점포를 먼저 보여준다. '분위기 양호'(확률 0.7 이상)가 가장 앞. 나머지 순서는 이름순 그대로.
+        results.sort(key=lambda p:(0 if '분위기 양호' in p.review_tags else 1 if p.review_tags else 2))
         return results

@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field, model_validator
 from .auth import require_user_id, user_id_from_header
 
 from .live_models import AreaRecommendation, DistrictRecommendation, LiveRecommendationRequest, SelectedPurpose
-from .local_planning import PlannedArea
+from .local_planning import BrowsePlace, PlannedArea
 
 router = APIRouter(prefix='/v1/feedback')
 
@@ -223,6 +223,40 @@ def record(payload: Event):
         else:
             db.execute('INSERT OR IGNORE INTO events(id,request_id,created_at,kind,district_rank,place_rank) VALUES(?,?,?,?,?,?)', row)
     return {'saved': True}
+
+
+class AreaPlaces(BaseModel):
+    district_rank: int = Field(ge=1)
+    area_code: str = Field(min_length=1, max_length=20)
+    places: list[BrowsePlace] = Field(max_length=2000)
+
+
+@router.post('/requests/{request_id}/places')
+def attach_places(request_id: str, payload: AreaPlaces):
+    """카드를 눌러 불러온 점포 목록을 같은 요청에 붙인다.
+    예전에는 웹이 점포 목록이 붙은 화면을 새 요청으로 다시 등록해, 추천 한 번에 요청 행이 여러 개 생기고
+    클릭이 행마다 흩어졌다. 이제 요청은 추천 한 번에 한 행이고, 점포 목록만 그 행에 채운다.
+    이미 점포가 붙은 상권은 바꾸지 않는다(처음 본 목록이 기록된 목록)."""
+    with connect() as (db, style):
+        sql = 'SELECT candidates FROM feedback.requests WHERE id=%s' if style == 'postgres' else 'SELECT candidates FROM requests WHERE id=?'
+        found = db.execute(sql, (request_id,)).fetchone()
+        if not found:
+            raise HTTPException(404, 'Unknown recommendation request')
+        candidates = found[0] if isinstance(found[0], list) else json.loads(found[0])
+        if payload.district_rank > len(candidates) or candidates[payload.district_rank-1].get('area_code') != payload.area_code:
+            raise HTTPException(422, 'Unknown district rank')
+        target = candidates[payload.district_rank-1]
+        if target.get('places'):
+            return {'saved': False, 'place_count': len(target['places'])}
+        target['places'] = [place.model_dump() for place in payload.places]
+        target['place_count'] = len(payload.places); target['places_loaded'] = True
+        text = json.dumps(candidates, ensure_ascii=False)
+        if style == 'postgres':
+            db.execute('UPDATE feedback.requests SET candidates=%s::jsonb WHERE id=%s', (text, request_id))
+            db.commit()
+        else:
+            db.execute('UPDATE requests SET candidates=? WHERE id=?', (text, request_id))
+    return {'saved': True, 'place_count': len(payload.places)}
 
 
 # ---------- 자주 가는 상권(시드) ----------

@@ -25,3 +25,4 @@ document.addEventListener('click',e=>{
  }
 })
 export function stopFeedback(){active=null;observer?.disconnect()}
+export function activeRequestId(){return active?.id??null}

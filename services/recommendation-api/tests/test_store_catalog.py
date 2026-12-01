@@ -32,3 +32,27 @@ def test_catalog_returns_all_matching_stores_without_provider_or_fifteen_limit(t
     assert len(catalog.places('A',['food','cafe','food']))==41
     assert catalog.places('unknown',['food'])==[]
     assert catalog.purpose_counts()=={'A':{'food':40,'cafe':1},'B':{'food':1}}
+
+
+def test_review_tags_are_attached_to_food_places_and_tagged_places_come_first(tmp_path):
+    path=tmp_path/'catalog.sqlite3'
+    with sqlite3.connect(path) as db:
+        db.execute('CREATE TABLE stores (area_code TEXT, place_id TEXT, place_name TEXT, address TEXT, longitude REAL, latitude REAL, category_name TEXT, subcategory TEXT, purposes TEXT)')
+        db.executemany('INSERT INTO stores VALUES (?,?,?,?,?,?,?,?,?)',[
+            ('A','semas:1','가','서울',127.05,37.59,'음식 > 한식','한식','["food"]'),
+            ('A','semas:2','나','서울',127.05,37.59,'음식 > 한식','한식','["food"]'),
+            ('A','semas:3','다','서울',127.05,37.59,'음식 > 한식','한식','["food"]'),
+            ('A','semas:4','라','서울',127.05,37.59,'음식 > 카페','카페','["cafe"]'),
+        ])
+    tags={'semas:3':['분위기 양호','데이트·기념일'],'semas:2':['단체 회식'],'semas:4':['분위기 양호']}
+    food=StoreCatalog(path,tags=tags).places('A',['food','cafe'])
+    assert [p.place_name for p in food]==['다','나','가','라']
+    assert food[0].review_tags==['분위기 양호','데이트·기념일'] and food[2].review_tags==[]
+    assert food[3].review_tags==[]  # 카페 점포에는 식사 태그를 붙이지 않는다
+
+
+def test_shipped_review_tag_asset_matches_catalog_ids():
+    from app.store_catalog import load_review_tags
+    tags=load_review_tags()
+    assert len(tags)>10000 and all(k.startswith('semas:') for k in list(tags)[:50])
+    assert sum('분위기 양호' in v for v in tags.values())>4000
