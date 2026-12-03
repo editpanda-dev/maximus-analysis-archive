@@ -16,7 +16,7 @@ if [ ! -x "$VENV/bin/python" ]; then python3 -m venv "$VENV"; fi
 "$VENV/bin/python" -m pip install -q -r requirements.txt
 "$VENV/bin/python" -m pytest -q tests/test_exposure_policy.py tests/test_local_planning.py tests/test_seeds.py \
   tests/test_feedback.py tests/test_area_feedback.py tests/test_serverless_feedback.py tests/test_planning_workflow.py \
-  tests/test_feedback_postgres.py tests/test_login_seeds.py
+  tests/test_feedback_postgres.py tests/test_login_seeds.py tests/test_store_catalog.py
 
 echo "== 2/3 API 배포"
 # 저장소 루트에 연결 파일이 남아 있으면 API가 웹 프로젝트로 올라갈 수 있어 먼저 멈춘다.

@@ -157,3 +157,28 @@ def test_candidate_snapshot_omits_all_route_geometry_and_keeps_other_route_facts
     expected_candidate['matched_purposes'] = []
     for p in expected_candidate['places']: p['matched_purposes'] = []
     assert json.loads(candidates_json) == [expected_candidate]
+
+
+def test_places_attach_to_the_same_request_instead_of_a_new_one(tmp_path, monkeypatch):
+    import json, sqlite3
+    monkeypatch.setenv('FEEDBACK_DB_PATH', str(tmp_path / 'attach.db'))
+    c = TestClient(app)
+    area = lambda code: {'area_code': code, 'area_name': code, 'district_name': '회기동', 'estimated_access_seconds': 1200,
+                         'purpose_score': 80.0, 'matched_purposes': ['food'], 'recommendation_reason': '테스트'}
+    payload = {'participant': 'p', 'context': {'origin_name': '회기역', 'origin_latitude': 37.5897, 'origin_longitude': 127.0578,
+               'purposes': ['food'], 'max_travel_time_minutes': 30}, 'districts': [area('A1'), area('A2')]}
+    rid = c.post('/v1/feedback/requests', json=payload).json()['request_id']
+    place = {'place_id': 'semas:1', 'place_name': '가', 'address': '서울', 'destination_latitude': 37.59, 'destination_longitude': 127.05,
+             'matched_purposes': ['food'], 'review_tags': ['분위기 양호']}
+    r = c.post(f'/v1/feedback/requests/{rid}/places', json={'district_rank': 2, 'area_code': 'A2', 'places': [place]})
+    assert r.status_code == 200 and r.json() == {'saved': True, 'place_count': 1}
+    # 같은 상권을 다시 눌러도 처음 목록을 유지한다
+    assert c.post(f'/v1/feedback/requests/{rid}/places', json={'district_rank': 2, 'area_code': 'A2', 'places': []}).json()['saved'] is False
+    # 점포가 붙은 뒤에는 같은 요청으로 점포 클릭을 기록할 수 있다
+    assert c.post('/v1/feedback/events', json={'id': 'e1', 'request_id': rid, 'kind': 'place_click', 'district_rank': 2, 'place_rank': 1}).status_code == 200
+    assert c.post(f'/v1/feedback/requests/{rid}/places', json={'district_rank': 1, 'area_code': 'A2', 'places': [place]}).status_code == 422
+    assert c.post('/v1/feedback/requests/missing/places', json={'district_rank': 1, 'area_code': 'A1', 'places': []}).status_code == 404
+    with sqlite3.connect(tmp_path / 'attach.db') as db:
+        assert db.execute('SELECT count(*) FROM requests').fetchone()[0] == 1
+        saved = json.loads(db.execute('SELECT candidates FROM requests').fetchone()[0])
+    assert saved[1]['places'][0]['place_id'] == 'semas:1' and saved[1]['places_loaded'] is True and saved[0].get('places') in (None, [])

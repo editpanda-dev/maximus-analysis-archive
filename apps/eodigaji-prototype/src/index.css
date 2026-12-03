@@ -109,3 +109,5 @@
  .district-card .district-image{height:110px}
  .district-card .district-copy h3{font-size:17px}
 }
+
+.place-copy>.place-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.place-tags em{font-style:normal;font-size:9px;line-height:1;color:#3658ef;background:#eef2ff;border-radius:10px;padding:4px 7px}

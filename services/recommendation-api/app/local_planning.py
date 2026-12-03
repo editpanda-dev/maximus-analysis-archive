@@ -28,6 +28,7 @@ class BrowsePlace(BaseModel):
     destination_latitude: float
     destination_longitude: float
     matched_purposes: list[SelectedPurpose]=Field(default_factory=list)
+    review_tags: list[str]=Field(default_factory=list)  # 리뷰 기반 점포 태그 (식사 점포, store_tags.json)
 
 
 class PlannedArea(BaseModel):
@@ -117,11 +118,16 @@ class LocalPlanner:
         self.hidden=hidden  # hidden_areas.json 내용 (없으면 숨은 상권 칸 없음)
 
     def hidden_fit(self,selected):
-        """선택한 목적 전부에서 숨은 상권 조건을 채우는 상권의 {area_code: A1 백분위 평균}."""
+        """선택한 목적 전부에서 숨은 상권 조건을 채우는 상권의 {area_code: A1 백분위 평균}.
+        v2 자료(under가 있음): 이동 자료로 7개월 이상 저방문이고 관성 상권이 아닌 곳. 매출 하위 여부는 보지 않는다.
+        v1 자료(under가 없음): 매출 하위 50%인 곳."""
         if not self.hidden: return None
         out={}
         for code,a in self.hidden['areas'].items():
-            if not a['low'] or a['top20']: continue
+            if a['top20']: continue
+            if 'under' in a:
+                if not all(a['under'].get(p,False) and not a.get('inert',{}).get(p,False) for p in selected): continue
+            elif not a['low']: continue
             if any(a['n'].get(p,0)<HIDDEN_MIN_STORES for p in selected): continue
             fits=[a['a1'].get(p,0) for p in selected]
             if min(fits)>=HIDDEN_MIN_A1: out[code]=sum(fits)/len(fits)

@@ -138,3 +138,31 @@ def test_hidden_probability_matches_observed_frequency():
     assert seen['A22'] / runs == pytest.approx(1 / 10, abs=0.02)
     assert seen['A45'] / runs == pytest.approx(1 / 30, abs=0.012)
     assert seen['A05'] / runs == pytest.approx(3 / 20, abs=0.02)
+
+
+def hidden_data_v2(codes, under=True, inert=False):
+    return dict(criteria_version='test_v2', areas={c: dict(low=False, top20=False, a1=dict(cafe=0.9 - i * 0.01, food=0.9), n=dict(cafe=10, food=10),
+                                                         under=dict(cafe=under, food=under), inert=dict(cafe=inert, food=inert)) for i, c in enumerate(codes)})
+
+
+def test_v2_hidden_uses_mobility_not_sales():
+    p = planner(30); p.hidden = hidden_data_v2(['A25', 'A26'])  # 매출 하위가 아니어도(low=False) 이동 자료로 저방문이면 후보
+    assert set(p.hidden_fit(['cafe'])) == {'A25', 'A26'}
+    for h in (hidden_data_v2(['A25'], under=False), hidden_data_v2(['A25'], inert=True)):  # 저방문이 아니거나 관성 상권이면 제외
+        p.hidden = h
+        assert p.hidden_fit(['cafe']) == {}
+
+
+def test_v2_hidden_requires_under_for_every_selected_purpose():
+    h = hidden_data_v2(['A25'])
+    h['areas']['A25']['under']['food'] = False
+    p = planner(30); p.hidden = h
+    assert list(p.hidden_fit(['cafe'])) == ['A25'] and p.hidden_fit(['cafe', 'food']) == {}
+
+
+def test_shipped_hidden_asset_is_v2():
+    import json
+    from pathlib import Path
+    data = json.loads((Path(__file__).resolve().parents[1] / 'app/assets/hidden_areas.json').read_text(encoding='utf-8'))
+    assert data['criteria_version'].startswith('serp_combined_v2')
+    assert all('under' in a and 'inert' in a for a in data['areas'].values())

@@ -1,4 +1,4 @@
-import { attachFeedback, stopFeedback } from "./feedback"
+import { activeRequestId, attachFeedback, stopFeedback } from "./feedback"
 import { fetchWithLogin } from "./auth"
 import { purposeOptions } from './purposeSelection'
 export type Origin = {
@@ -13,6 +13,7 @@ export type BrowsePlace = {
   subcategory?: string
   place_id?: string
   matched_purposes?: string[]
+  review_tags?: string[]
   place_name: string
   address: string
   destination_latitude: number
@@ -158,6 +159,21 @@ export async function registerFeedbackSnapshot(origin:Origin,selectedPurposes:st
     }
   }
   return loggingNotice
+}
+// 카드를 눌러 불러온 점포 목록을 지금 추천 요청에 붙인다. 새 요청을 만들지 않으므로 추천 한 번 = 요청 한 행이다.
+export async function attachPlacesToSnapshot(districtRank:number,areaCode:string,places:BrowsePlace[]) {
+  const id=activeRequestId()
+  if (!id || localStorage.getItem("eodigaji-study-consent") !== "yes") return ''
+  try {
+    const r=await fetch(`${apiBase}/v1/feedback/requests/${encodeURIComponent(id)}/places`,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({district_rank:districtRank,area_code:areaCode,places}),
+    })
+    if (!r.ok) throw new Error("저장 실패")
+    return ''
+  } catch {
+    return " · 학습 기록 저장 실패"
+  }
 }
 function sample(purpose: string, time: number) {
   const names =
