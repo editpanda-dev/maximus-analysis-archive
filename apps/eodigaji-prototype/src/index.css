@@ -113,3 +113,37 @@
 .place-copy>.place-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.place-tags em{font-style:normal;font-size:9px;line-height:1;color:#3658ef;background:#eef2ff;border-radius:10px;padding:4px 7px}
 .district-list.flowing{scroll-snap-type:none;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent)}.district-list.flowing::-webkit-scrollbar{display:none}.district-list.flowing .district-card{flex:0 0 240px;max-width:240px}@media(max-width:600px){.district-list.flowing .district-card{flex:0 0 68%;max-width:none}}
 .seed-hits .seed-more button{color:#3658ef;font-weight:600}.seed-hits .seed-empty{padding:10px 12px;font-size:12px;color:#7d8595}.seed-note{font-size:12px;color:#4b5b7a;margin-top:8px;line-height:1.6}
+
+/* 인터랙션 (2026-12-03): 카드 반응과 화면 전환. '동작 줄이기' 설정이면 위의 전역 규칙이 모두 끈다. */
+.district-list{padding-top:10px;perspective:900px}
+.district-card{position:relative;transform:perspective(800px) translateY(0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .2s;will-change:transform;animation:card-in .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+.district-card:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--gx,50%) var(--gy,30%),#ffffff8c,transparent 60%)}
+.district-card:hover{transform:perspective(800px) translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 18px 38px #2a3f8a1f;border-color:#c5d1ff}
+.district-card:hover:after{opacity:1}
+.district-card:active{transform:perspective(800px) translateY(-2px) scale(.98);transition-duration:.12s}
+.district-card.selected{transform:translateY(-4px);box-shadow:0 14px 30px #3658ef24}
+.district-card .district-image img{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.district-card:hover .district-image img{transform:scale(1.08)}
+.district-card .district-copy h3 svg{transition:transform .25s}
+.district-card:hover .district-copy h3 svg{transform:translateX(4px);color:var(--blue)}
+.place-button{transition:background .2s,transform .2s}
+.place-button:hover{transform:translateX(3px)}
+.place-button .place-symbol{transition:transform .25s,background .2s,color .2s}
+.place-button:hover .place-symbol,.place-button.chosen .place-symbol{transform:rotate(-8deg) scale(1.08);background:#e3e9ff;color:var(--blue)}
+.place-button>svg{transition:transform .2s}.place-button:hover>svg{transform:translateX(3px);color:var(--blue)}
+.district-detail{animation:detail-in .5s cubic-bezier(.2,.8,.2,1) both}
+.district-detail .detail-cover-copy{animation:rise-in .55s .08s cubic-bezier(.2,.8,.2,1) both}
+.district-detail .detail-pin{animation:pin-drop .6s .15s cubic-bezier(.3,1.5,.5,1) both}
+.district-detail .place-button{animation:rise-in .4s cubic-bezier(.2,.8,.2,1) both}
+.district-detail .place-button:nth-child(2){animation-delay:.04s}.district-detail .place-button:nth-child(3){animation-delay:.08s}.district-detail .place-button:nth-child(4){animation-delay:.12s}.district-detail .place-button:nth-child(5){animation-delay:.16s}.district-detail .place-button:nth-child(n+6){animation-delay:.2s}
+.results-section .section-heading{animation:rise-in .5s cubic-bezier(.2,.8,.2,1) both}
+.skeleton-strip{display:flex;gap:12px;overflow:hidden;padding:10px 2px 14px}
+.skeleton-card{flex:0 0 240px;border:1px solid var(--border);border-radius:15px;padding:9px 9px 14px;display:flex;flex-direction:column;gap:9px;animation:card-in .5s both;animation-delay:calc(var(--i,0) * 70ms)}
+.skeleton-image,.skeleton-line{display:block;border-radius:8px;background:linear-gradient(100deg,#eef1f8 30%,#f8f9fd 50%,#eef1f8 70%);background-size:300% 100%;animation:shimmer 1.3s linear infinite}
+.skeleton-image{height:118px;border-radius:9px}.skeleton-line{height:11px;margin-inline:6px}.skeleton-line.short{width:40%;height:9px}
+@media(max-width:600px){.skeleton-card{flex-basis:68%}}
+@keyframes card-in{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1}}
+@keyframes detail-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pin-drop{from{opacity:0;transform:translateY(-24px) rotate(13deg)}to{opacity:1;transform:rotate(13deg)}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}

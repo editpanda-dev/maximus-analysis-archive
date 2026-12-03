@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react"
 import {
   apiBase,
   origins,
@@ -119,6 +119,25 @@ function Hero() {
       </div>
     </section>
   )
+}
+
+// 카드 위에서 마우스를 움직이면 커서 쪽으로 살짝 기울어진다. 터치와 '동작 줄이기'에서는 기울이지 않는다.
+const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+function tiltCard(e: ReactPointerEvent<HTMLElement>) {
+  if (e.pointerType !== "mouse" || reduceMotion) return
+  const el = e.currentTarget
+  const r = el.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width - 0.5
+  const y = (e.clientY - r.top) / r.height - 0.5
+  el.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`)
+  el.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`)
+  el.style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(0)}%`)
+  el.style.setProperty("--gy", `${((y + 0.5) * 100).toFixed(0)}%`)
+}
+function resetTilt(e: ReactPointerEvent<HTMLElement>) {
+  const el = e.currentTarget
+  el.style.setProperty("--ry", "0deg")
+  el.style.setProperty("--rx", "0deg")
 }
 
 export default function App() {
@@ -535,6 +554,28 @@ export default function App() {
             <SeedCard />
           </section>
 
+          {busy && !result && (
+            <section className="results-section results-loading" aria-busy="true" aria-label="추천을 찾는 중">
+              <div className="section-heading">
+                <div>
+                  <span className="section-eyebrow">A PLACE FOR YOUR DAY</span>
+                  <h2>동네를 고르고 있어요<span>…</span></h2>
+                  <p>이동 시간과 목적에 맞는 상권을 찾는 중이에요.</p>
+                </div>
+              </div>
+              <div className="skeleton-strip" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <div className="skeleton-card" key={i} style={{ "--i": i } as CSSProperties}>
+                    <span className="skeleton-image" />
+                    <span className="skeleton-line short" />
+                    <span className="skeleton-line" />
+                    <span className="skeleton-line" />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {result && (
             <section
               className="results-section"
@@ -594,6 +635,9 @@ export default function App() {
                           selected === i ? "selected" : ""
                         }`}
                         onClick={() => void browseArea(i)}
+                        onPointerMove={tiltCard}
+                        onPointerLeave={resetTilt}
+                        style={{ "--i": i } as CSSProperties}
                         aria-pressed={clone ? undefined : selected === i}
                         aria-hidden={clone || undefined}
                         tabIndex={clone ? -1 : undefined}
