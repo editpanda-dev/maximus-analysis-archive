@@ -118,12 +118,15 @@ def area_search(q: str = Query(min_length=1, max_length=40), purpose: Literal['f
     hits = []
     for a in areas:
         name = ''.join(a['area_name'].split()); dong = ''.join(str(a.get('district_name', '')).split())
-        if key in name:
-            hits.append((0 if name.startswith(key) else 1, len(name), a))
+        rank = name_match(key, name)
+        if rank in (0, 1):
+            hits.append((rank, len(name), a))
         elif key in dong:
             hits.append((2, len(name), a))
         elif len(tokens) > 1 and all(t in name + dong for t in tokens):  # "성수 카페" → 성수동카페거리
             hits.append((3, len(name), a))
+        elif rank is not None:  # 초성("ㄱㅎㄷ") 또는 조합 중인 글자("경희ㄷ")
+            hits.append((rank, len(name), a))
     hits.sort(key=lambda h: (h[0], h[1], h[2]['area_name']))
     # 이름만으로 구분하기 어려운 상권(예: "외대앞역 1번"/"외대앞역 2번")을 위해 도로 이름과 예시 가게를 함께 준다.
     catalog = StoreCatalog()
@@ -135,6 +138,52 @@ def area_search(q: str = Query(min_length=1, max_length=40), purpose: Literal['f
             hint = {'roads': [], 'store_count': None, 'examples': []}
         found.append({'area_code': a['area_code'], 'area_name': a['area_name'], 'district_name': a['district_name'], **hint})
     return {'areas': found}
+
+
+CHOSUNG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
+
+
+def chosung(text: str) -> str:
+    """'경희대' -> 'ㄱㅎㄷ'. 한글 음절이 아닌 글자는 그대로 둔다."""
+    return ''.join(CHOSUNG[(ord(c) - 0xAC00) // 588] if '가' <= c <= '힣' else c for c in text)
+
+
+def name_match(key: str, name: str) -> int | None:
+    """자동완성 순위. 0 이름 앞부분 · 1 이름 중간 · 4 초성 · 5 입력 중인 마지막 자음까지 맞음. 안 맞으면 None.
+    '경희ㄷ'처럼 한글을 조합하는 중이면 마지막 자음을 그 자리 음절의 초성과 비교한다."""
+    if key in name:
+        return 0 if name.startswith(key) else 1
+    if key and all(c in CHOSUNG for c in key) and key in chosung(name):
+        return 4
+    if len(key) > 1 and key[-1] in CHOSUNG and key[:-1] in name:
+        start = name.find(key[:-1])
+        while start >= 0:
+            nxt = start + len(key) - 1
+            if nxt < len(name) and chosung(name[nxt]) == key[-1]:
+                return 5
+            start = name.find(key[:-1], start + 1)
+    return None
+
+
+SEED_MATCH_METERS = 300
+
+
+@app.get('/v1/areas/resolve')
+def area_resolve(latitude: float = Query(ge=33, le=39), longitude: float = Query(ge=124, le=132)):
+    """자주 가는 곳을 장소 검색으로 골랐을 때, 그 좌표를 상권 하나로 바꾼다.
+    상권 안이면 inside, 경계에서 300m 안이면 near, 그보다 멀면 out_of_range(추천 범위 밖)."""
+    try:
+        index = load_commercial_areas()
+        areas = load_planner().areas
+    except (CommercialAreaDataError, OSError, KeyError, ValueError) as error:
+        raise HTTPException(503, '상권 경계를 잠시 사용할 수 없습니다.') from error
+    found = index.nearest(longitude, latitude, SEED_MATCH_METERS)
+    if found is None:
+        return {'status': 'out_of_range', 'max_meters': SEED_MATCH_METERS}
+    area, meters = found
+    info = areas.get(area.code, {})
+    return {'status': 'inside' if meters == 0 else 'near', 'distance_meters': meters,
+            'area': {'area_code': area.code, 'area_name': area.name, 'district_name': info.get('district_name', '')}}
 
 
 @app.post('/v1/areas/{area_code}/places')

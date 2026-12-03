@@ -33,6 +33,8 @@ ALTER TABLE feedback.requests ADD COLUMN IF NOT EXISTS user_id TEXT;
 ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS user_id TEXT;
 ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS purpose TEXT;
 ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS position INTEGER;
+ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
 CREATE INDEX IF NOT EXISTS requests_user_id_idx ON feedback.requests(user_id);
 CREATE INDEX IF NOT EXISTS seeds_user_id_idx ON feedback.seeds(user_id);
 ALTER TABLE feedback.requests ENABLE ROW LEVEL SECURITY;

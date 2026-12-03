@@ -43,6 +43,8 @@ SQLITE_ADDED_COLUMNS = (
     ('seeds', 'user_id', 'TEXT'),
     ('seeds', 'purpose', 'TEXT'),
     ('seeds', 'position', 'INTEGER'),
+    ('seeds', 'latitude', 'REAL'),   # 2026-12-03: 목록에 없어 장소 검색으로 고른 입력의 좌표(소수 셋째 자리)
+    ('seeds', 'longitude', 'REAL'),
 )
 
 # Kept identical to db/supabase_schema.sql. The tables live in a dedicated
@@ -79,6 +81,8 @@ POSTGRES_SCHEMA = '''
   ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS user_id TEXT;
   ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS purpose TEXT;
   ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS position INTEGER;
+  ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+  ALTER TABLE feedback.seeds ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
   CREATE INDEX IF NOT EXISTS requests_user_id_idx ON feedback.requests(user_id);
   CREATE INDEX IF NOT EXISTS seeds_user_id_idx ON feedback.seeds(user_id);
   ALTER TABLE feedback.requests ENABLE ROW LEVEL SECURITY;
@@ -274,6 +278,10 @@ class SeedEntry(BaseModel):
     typed_text: str = Field(min_length=1, max_length=40)
     area_code: str | None = Field(default=None, max_length=20)
     purpose: SelectedPurpose | None = None
+    # 목록에 없어 장소 검색으로 고른 경우의 좌표. 추천 범위(786곳) 밖이라 area_code가 없어도 취향 정보로 남긴다.
+    # 저장할 때 소수 셋째 자리(약 100m)로 반올림한다.
+    latitude: float | None = Field(default=None, ge=33, le=39)
+    longitude: float | None = Field(default=None, ge=124, le=132)
 
 
 class SeedPayload(BaseModel):
@@ -292,7 +300,7 @@ class SeedPayload(BaseModel):
         return self
 
 
-SEED_COLUMNS = 'id,participant,created_at,area_code,area_name,typed_text,user_id,purpose,position'
+SEED_COLUMNS = 'id,participant,created_at,area_code,area_name,typed_text,user_id,purpose,position,latitude,longitude'
 
 
 @router.post('/seeds')
@@ -309,13 +317,14 @@ def record_seeds(payload: SeedPayload, authorization: str | None = Header(defaul
             raise HTTPException(422, 'Unknown commercial area')
         positions[entry.purpose] = positions.get(entry.purpose, 0) + 1
         rows.append((str(uuid4()), payload.participant, now, entry.area_code, area['area_name'] if area else None,
-                     entry.typed_text.strip(), user_id, entry.purpose, positions[entry.purpose]))
+                     entry.typed_text.strip(), user_id, entry.purpose, positions[entry.purpose],
+                     None if entry.latitude is None else round(entry.latitude, 3), None if entry.longitude is None else round(entry.longitude, 3)))
     with connect() as (db, style):
         for row in rows:
             if style == 'postgres':
-                db.execute(f'INSERT INTO feedback.seeds({SEED_COLUMNS}) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)', row)
+                db.execute(f'INSERT INTO feedback.seeds({SEED_COLUMNS}) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)', row)
             else:
-                db.execute(f'INSERT INTO seeds({SEED_COLUMNS}) VALUES(?,?,?,?,?,?,?,?,?)', row)
+                db.execute(f'INSERT INTO seeds({SEED_COLUMNS}) VALUES(?,?,?,?,?,?,?,?,?,?,?)', row)
         if style == 'postgres':
             db.commit()
     return {'saved': len(rows), 'matched': sum(1 for r in rows if r[3])}

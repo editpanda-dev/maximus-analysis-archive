@@ -18,7 +18,9 @@ function hitHint(hit: AreaHit): string {
   const examples = (hit.examples ?? []).join(", ")
   return [roads, examples && `${examples} 등`].filter(Boolean).join(" · ")
 }
-type Entry = { typed_text: string; area_code?: string; label: string }
+type Entry = { typed_text: string; area_code?: string; label: string; latitude?: number; longitude?: number }
+type PlaceHit = { name: string; address: string; latitude: number; longitude: number; place_id: string }
+type Resolved = { status: "inside" | "near" | "out_of_range"; distance_meters?: number; area?: { area_code: string; area_name: string; district_name: string } }
 type Picked = Record<string, Entry[]>
 type SavedEntry = { purpose: string | null; area_code: string | null; area_name: string | null; typed_text: string }
 
@@ -58,6 +60,9 @@ export function SeedAreas({ onSaved }: { onSaved?: () => void } = {}) {
   const [texts, setTexts] = useState<Record<string, string>>({})
   const [active, setActive] = useState("")
   const [hits, setHits] = useState<AreaHit[]>([])
+  // 목록에 없을 때: 카카오 장소 검색 결과와, 고른 장소를 상권으로 바꾼 결과 안내
+  const [places, setPlaces] = useState<PlaceHit[] | null>(null)
+  const [placeNote, setPlaceNote] = useState("")
   const [status, setStatus] = useState<"editing" | "saving" | "saved" | "error">(() =>
     count(readLocal()) > 0 ? "saved" : "editing",
   )
@@ -120,6 +125,34 @@ export function SeedAreas({ onSaved }: { onSaved?: () => void } = {}) {
     setPicked({ ...picked, [purpose]: [...list, entry] })
     setTexts({ ...texts, [purpose]: "" })
     setHits([])
+    setPlaces(null)
+  }
+
+  // "목록에 없어요" → 장소 검색 → 고른 장소의 좌표를 가장 가까운 상권(300m 안)으로 바꾼다.
+  const searchPlaces = async (q: string) => {
+    setPlaceNote("")
+    try {
+      const r = await fetch(`${apiBase}/v1/origin-search?q=${encodeURIComponent(q)}`)
+      setPlaces(r.ok ? ((await r.json()).places as PlaceHit[]).slice(0, 6) : [])
+    } catch {
+      setPlaces([])
+    }
+  }
+  const pickPlace = async (purpose: string, place: PlaceHit) => {
+    try {
+      const r = await fetch(`${apiBase}/v1/areas/resolve?latitude=${place.latitude}&longitude=${place.longitude}`)
+      if (!r.ok) throw new Error()
+      const found: Resolved = await r.json()
+      if (found.area) {
+        add(purpose, { typed_text: place.name.slice(0, 40), area_code: found.area.area_code, label: found.area.area_name })
+        setPlaceNote(`'${place.name}'을(를) ${found.area.area_name} 상권으로 넣었어요${found.status === "near" ? ` (상권에서 ${Math.round(found.distance_meters ?? 0)}m)` : ""}.`)
+      } else {
+        add(purpose, { typed_text: place.name.slice(0, 40), label: `${place.name} (추천 범위 밖)`, latitude: place.latitude, longitude: place.longitude })
+        setPlaceNote(`'${place.name}' 근처에는 추천하는 상권이 없어요. 서비스 범위 밖이지만 취향 정보로 저장해 둘게요.`)
+      }
+    } catch {
+      setPlaceNote("상권을 찾지 못했어요. 잠시 후 다시 시도해 주세요.")
+    }
   }
 
   const remove = (purpose: string, entry: Entry) =>
@@ -129,7 +162,7 @@ export function SeedAreas({ onSaved }: { onSaved?: () => void } = {}) {
     setStatus("saving")
     try {
       const entries = purposeOptions.flatMap(({ id }) =>
-        (picked[id] ?? []).map(({ typed_text, area_code }) => ({ typed_text, area_code, purpose: id })),
+        (picked[id] ?? []).map(({ typed_text, area_code, latitude, longitude }) => ({ typed_text, area_code, latitude, longitude, purpose: id })),
       )
       const r = await fetchWithLogin(`${apiBase}/v1/feedback/seeds`, {
         method: "POST",
@@ -188,9 +221,10 @@ export function SeedAreas({ onSaved }: { onSaved?: () => void } = {}) {
                       maxLength={40}
                       aria-label={`${label} 하러 자주 가는 상권`}
                       placeholder={list.length === 0 ? "예: 경희대, 성수동카페거리" : "한 곳 더"}
-                      onFocus={() => setActive(id)}
+                      onFocus={() => { if (active !== id) setPlaces(null); setActive(id) }}
                       onChange={(e) => {
                         setActive(id)
+                        setPlaces(null)
                         setTexts({ ...texts, [id]: e.target.value })
                       }}
                       onKeyDown={(e) => {
@@ -205,7 +239,19 @@ export function SeedAreas({ onSaved }: { onSaved?: () => void } = {}) {
                         )
                       }}
                     />
-                    {active === id && hits.length > 0 && (
+                    {active === id && places && (
+                      <ul className="seed-hits seed-places">
+                        {places.length === 0 && <li className="seed-empty">장소를 찾지 못했어요. 이름을 조금 바꿔 보세요.</li>}
+                        {places.map((pl) => (
+                          <li key={pl.place_id}>
+                            <button type="button" onClick={() => void pickPlace(id, pl)}>
+                              {pl.name} <small>{pl.address}</small>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {active === id && !places && value.trim().length >= 2 && (
                       <ul className="seed-hits">
                         {hits.map((h) => (
                           <li key={h.area_code}>
@@ -215,6 +261,11 @@ export function SeedAreas({ onSaved }: { onSaved?: () => void } = {}) {
                             </button>
                           </li>
                         ))}
+                        <li className="seed-more">
+                          <button type="button" onClick={() => void searchPlaces(value.trim())}>
+                            찾는 상권이 없나요? '{value.trim()}' 장소로 찾기
+                          </button>
+                        </li>
                       </ul>
                     )}
                   </div>
@@ -227,6 +278,7 @@ export function SeedAreas({ onSaved }: { onSaved?: () => void } = {}) {
       <button type="button" className="seed-save" disabled={status === "saving" || count(picked) === 0} onClick={save}>
         {status === "saving" ? "저장 중" : "저장"}
       </button>
+      {placeNote && <p className="seed-note">{placeNote}</p>}
       {status === "error" && <p className="seed-error">저장하지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
     </div>
   )
