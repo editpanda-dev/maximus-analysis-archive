@@ -111,3 +111,4 @@
 }
 
 .place-copy>.place-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.place-tags em{font-style:normal;font-size:9px;line-height:1;color:#3658ef;background:#eef2ff;border-radius:10px;padding:4px 7px}
+.district-list.flowing{scroll-snap-type:none;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent)}.district-list.flowing::-webkit-scrollbar{display:none}.district-list.flowing .district-card{flex:0 0 240px;max-width:240px}@media(max-width:600px){.district-list.flowing .district-card{flex:0 0 68%;max-width:none}}

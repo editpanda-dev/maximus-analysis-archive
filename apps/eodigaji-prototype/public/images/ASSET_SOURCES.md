@@ -17,3 +17,11 @@ https://unsplash.com/license
 
 All files were visually inspected after download and are progressive JPEGs under
 500 KB each. The first three are the primary UI assets; `coffee.jpg` is optional.
+
+## 상권 카드 분위기 사진 (2026-12-03 추가)
+
+추천 카드 사진이 4장뿐이라 반복이 심해, Unsplash 무료 라이선스 사진 74장을 목적별로 묶어 `src/moodPhotos.ts`에 넣었다
+(식사 19, 카페 13, 공부 12, 쇼핑 16, 여가 14). 파일로 내려받지 않고 Unsplash 이미지 주소(`images.unsplash.com/photo-<id>`)를 그대로 쓴다.
+상권 코드로 사진을 정해 같은 상권은 늘 같은 사진이 나오고, 한 화면 5장에는 같은 사진이 겹치지 않는다.
+실제 상권을 찍은 사진이 아니므로 카드의 '분위기 이미지' 표시를 유지한다. 너무 어두운 사진 5장은 고르면서 뺐다.
+검색어: korean restaurant, seoul cafe, library study, seoul shopping street, korean traditional market, seoul night street, seoul alley (license=free, 가로 사진).
