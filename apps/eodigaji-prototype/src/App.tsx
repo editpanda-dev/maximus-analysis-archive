@@ -630,7 +630,7 @@ export default function App() {
                     <section className="district-detail district-detail-empty" aria-label="동네 상세">
                       <div className="planning-summary">
                         <strong>동네를 골라 주세요</strong>
-                        <p>왼쪽 카드에서 마음에 드는 동네를 누르면 가는 길과 목적에 맞는 점포 목록을 보여드려요.</p>
+                        <p>위 카드에서 마음에 드는 동네를 누르면 가는 길과 목적에 맞는 점포 목록을 보여드려요.</p>
                       </div>
                     </section>
                   )}
