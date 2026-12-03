@@ -162,6 +162,7 @@ export default function App() {
   const latestDistricts = useRef<District[]>([])
   const detailVersion = useRef(0)
   const [snapshot, setSnapshot] = useState<SearchContext | null>(null)
+  const routeTopRef = useRef<HTMLDivElement>(null)
   const resultRef = useRef<HTMLElement>(null)
   const searchRef = useRef<HTMLElement>(null)
   const searchVersion = useRef(0)
@@ -323,6 +324,8 @@ export default function App() {
   }
   async function selectPlace(p:BrowsePlace) {
     setPlace(p)
+    // 점포를 고르면 상세 위쪽의 경로·카카오맵 길찾기 칸으로 다시 올라간다.
+    requestAnimationFrame(() => routeTopRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }))
     setDetailError('')
     const version=++detailVersion.current
     setRouteBusy(false)
@@ -703,7 +706,8 @@ export default function App() {
                           aria-hidden="true"
                         />
                       </div>
-                      {!routePlace && <div className="planning-summary">
+                      <div ref={routeTopRef} className="route-anchor" key={place ? `${place.place_name}-${place.address}` : "none"}>
+                      {!routePlace && !place && <div className="planning-summary">
                         <strong>상권 접근 약 {Math.ceil(districtTravelSeconds(district)/60)}분</strong>
                         <p>기존 교통모형으로 상권 대표 지점까지 추정한 시간이에요. 개별 점포까지의 현재 경로는 카카오맵에서 확인해 주세요.</p>
                       </div>}
@@ -722,6 +726,7 @@ export default function App() {
                         {routeBusy && <p role="status">선택한 장소의 경로를 확인하고 있어요…</p>}
                         <a className="planning-action map-link" href={kakaoRouteUrl(resultOrigin,place)} target="_blank" rel="noreferrer" data-district-rank={selectedIndex+1} data-place-rank={district.places.findIndex(p=>p===place)+1}>카카오맵 대중교통 길찾기 ↗</a>
                       </div>}
+                      </div>
                       {detailError && <p className="area-membership-note" role="alert">{detailError}</p>}
                       <div className="places-heading">
                         <h4>이 상권의 {selectedPurposeLabel(resultPurpose)} 점포 목록</h4>

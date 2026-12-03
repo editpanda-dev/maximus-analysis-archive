@@ -147,3 +147,5 @@
 @keyframes rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pin-drop{from{opacity:0;transform:translateY(-24px) rotate(13deg)}to{opacity:1;transform:rotate(13deg)}}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+.route-anchor{scroll-margin-top:24px}.route-anchor:has(.map-link){animation:rise-in .45s cubic-bezier(.2,.8,.2,1) both}.route-anchor .map-link:not(.is-disabled){animation:link-pulse 1.6s .35s ease-out 2}
+@keyframes link-pulse{0%{box-shadow:0 0 0 0 #3658ef66}100%{box-shadow:0 0 0 12px #3658ef00}}
