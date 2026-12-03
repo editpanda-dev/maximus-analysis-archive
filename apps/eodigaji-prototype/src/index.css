@@ -149,3 +149,7 @@
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 .route-anchor{scroll-margin-top:24px}.route-anchor:has(.map-link){animation:rise-in .45s cubic-bezier(.2,.8,.2,1) both}.route-anchor .map-link:not(.is-disabled){animation:link-pulse 1.6s .35s ease-out 2}
 @keyframes link-pulse{0%{box-shadow:0 0 0 0 #3658ef66}100%{box-shadow:0 0 0 12px #3658ef00}}
+.area-visual{position:absolute;inset:0}.area-visual>img{width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1)}.area-roadview{position:absolute;inset:0;opacity:0;transition:opacity .6s;pointer-events:none}.area-visual.is-roadview .area-roadview{opacity:1}.area-visual.is-roadview>img{opacity:0}.area-visual.is-loading>img{filter:saturate(.6)}.area-visual .image-disclaimer{z-index:2}
+.district-card:hover .district-image .area-visual>img{transform:scale(1.08)}
+/* 카카오 로드뷰 내부 이미지는 카드 사진 규칙(.district-image img)을 받지 않게 되돌린다. */
+.district-card .district-image .area-roadview img{position:static;inset:auto;width:auto;height:auto;max-width:none;object-fit:fill;transform:none;transition:none;display:inline}

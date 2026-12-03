@@ -11,6 +11,9 @@ WEB=https://eodigaji-web-eight.vercel.app
 SUPABASE_URL=https://nmirzmokaodlhqmonxiu.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_yO1EOe3pPA1QTrnubWajNQ_OZ8XI-th
 IDS="$HOME/.cache/eodigaji-web-vercel.json"
+# 상권 카드 로드뷰용 카카오 JavaScript 키 (브라우저에 공개되는 값). ~/.cache/eodigaji-kakao-js-key 에 한 줄로 넣어 두면 읽는다.
+KAKAO_JS_KEY="${KAKAO_JS_KEY:-$(cat "$HOME/.cache/eodigaji-kakao-js-key" 2>/dev/null || true)}"
+[ -n "$KAKAO_JS_KEY" ] || echo "(알림) 카카오 JavaScript 키가 없어 상권 카드는 분위기 사진으로 배포됩니다."
 
 if ! command -v vercel >/dev/null 2>&1; then
   vercel() { npx --yes vercel@latest "$@"; }
@@ -36,7 +39,7 @@ echo "== 2/4 웹 검사·빌드"
 cd "$ROOT/apps/eodigaji-prototype"
 npm run test:routes
 npx tsc --noEmit
-VITE_RECOMMENDATION_API_URL="$API" VITE_SUPABASE_URL="$SUPABASE_URL" VITE_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" npm run build
+VITE_KAKAO_JS_KEY="$KAKAO_JS_KEY" VITE_RECOMMENDATION_API_URL="$API" VITE_SUPABASE_URL="$SUPABASE_URL" VITE_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" npm run build
 rm -rf dist/.vercel dist/.env.local
 
 echo "== 3/4 웹 배포 (빌드 결과만 올림)"

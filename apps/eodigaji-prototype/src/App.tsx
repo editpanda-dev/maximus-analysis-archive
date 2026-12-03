@@ -22,6 +22,7 @@ import {createBrowseClient} from './planningClient'
 import {PurposePlaceSection} from './PurposePlaceSection'
 import {DistrictStrip} from './DistrictStrip'
 import {photosFor} from './moodPhotos'
+import {AreaRoadview} from './AreaRoadview'
 import { togglePurpose, purposeLabel as selectedPurposeLabel } from './purposeSelection'
 import { groupPlacesByPurpose } from './placeGroups'
 
@@ -648,14 +649,7 @@ export default function App() {
                         data-district-rank={i + 1}
                       >
                         <div className="district-image">
-                          <img
-                            src={cardPhotos[i] ?? moodStories[i % moodStories.length].image}
-                            alt="동네 탐색을 위한 분위기 참고 이미지"
-                            loading="lazy"
-                          />
-                          <span className="image-disclaimer">
-                            분위기 이미지
-                          </span>
+                          <AreaRoadview areaCode={result.demo ? undefined : d.area_code} fallback={cardPhotos[i] ?? moodStories[i % moodStories.length].image} />
                         </div>
                         <div className="district-copy">
                           <span className="district-kicker">
