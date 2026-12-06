@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 서비스 코드(웹·API·배포 스크립트·로그인 설정 문서)만 커밋하고 GitHub에 올린다.
-# 사전 실험 데이터, 발표 자료, 라벨링, 분석 산출물은 건드리지 않는다.
+# 실험 데이터, 발표 자료, 라벨링, 분석 산출물은 건드리지 않는다.
 # 맥 터미널에서 프로젝트 루트 기준으로 실행:  bash scripts/git_push_service_20261119.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
