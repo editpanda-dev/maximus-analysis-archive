@@ -20,6 +20,8 @@ import { RouteJourney } from "./RouteJourney"
 import {districtReason,representativePlace,routeMode,districtTitle,isRoutedPlace,districtTravelSeconds,kakaoRouteUrl} from './routeDetails'
 import {createBrowseClient} from './planningClient'
 import {PurposePlaceSection} from './PurposePlaceSection'
+import {DistrictStrip} from './DistrictStrip'
+import {photosFor} from './moodPhotos'
 import { togglePurpose, purposeLabel as selectedPurposeLabel } from './purposeSelection'
 import { groupPlacesByPurpose } from './placeGroups'
 
@@ -323,6 +325,7 @@ export default function App() {
   const district = selected === null ? undefined : result?.districts[selected]
   const selectedIndex = selected ?? 0
   const resultPurpose = snapshot?.purpose ?? purpose
+  const cardPhotos = result && !result.demo ? photosFor(result.districts.map((d, i) => ({ key: d.area_code ?? `${i}-${d.district_name}`, purpose: d.matched_purposes?.[0] ?? resultPurpose[0] }))) : []
   const resultOrigin = snapshot?.origin ?? origin
   const routePlace = place && isRoutedPlace(place) ? place : result?.demo && district ? representativePlace(district) : undefined
   const purposeLabel = selectedPurposeLabel(resultPurpose)
@@ -582,25 +585,27 @@ export default function App() {
                 </div>
               ) : (
                 <div className="results-layout">
-                  <div className="district-list">
-                    {result.districts.map((d, i) => (
+                  <DistrictStrip count={result.districts.length} stopped={selected !== null} renderCard={(i, clone) => {
+                    const d = result.districts[i]
+                    return (
                       <button
-                        key={d.area_code ?? `${i}-${d.district_name}`}
+                        key={`${clone ? 'c-' : ''}${d.area_code ?? `${i}-${d.district_name}`}`}
                         className={`card district-card ${
                           selected === i ? "selected" : ""
                         }`}
                         onClick={() => void browseArea(i)}
-                        aria-pressed={selected === i}
+                        aria-pressed={clone ? undefined : selected === i}
+                        aria-hidden={clone || undefined}
+                        tabIndex={clone ? -1 : undefined}
+                        data-clone={clone || undefined}
+                        data-district-rank={i + 1}
                       >
                         <div className="district-image">
                           <img
-                            src={moodStories[i % moodStories.length].image}
+                            src={cardPhotos[i] ?? moodStories[i % moodStories.length].image}
                             alt="동네 탐색을 위한 분위기 참고 이미지"
                             loading="lazy"
                           />
-                          <span className="district-rank">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
                           <span className="image-disclaimer">
                             분위기 이미지
                           </span>
@@ -624,8 +629,8 @@ export default function App() {
                           </span>
                         </div>
                       </button>
-                    ))}
-                  </div>
+                    )
+                  }} />
                   {!district && (
                     <section className="district-detail district-detail-empty" aria-label="동네 상세">
                       <div className="planning-summary">
