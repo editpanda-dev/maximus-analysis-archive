@@ -16,7 +16,10 @@ v1.2(기본, 2026-11-16): R = 목적 점수(PATH 여가 v1 정렬판) 백분위�
            동료 예상 유입은 백분위 0.5 이상 하한으로만 쓴다. --v11 이면 예전 판.
 변경 기록: 분석/SERP_v1_변경기록.md
 
-실행: ~/.venvs/maximus/bin/python 분석/serendipity_v1.py [--refit]  (--refit: 달별 동료 모형 다시 학습)
+v1.3(기본, 2026-12-08): 덜 간 달 = 그 달 상권 log비 중앙값보다 낮은 달(상대). R = 목적 점수 백분위를 점포수 5분위 안에서 다시 잼.
+           --v12 면 v1.2(절대 덜감, 원래 R).
+
+실행: ~/.venvs/maximus/bin/python 분석/serendipity_v1.py [--refit] [--v12]  (--refit: 달별 동료 모형 다시 학습)
 """
 
 from __future__ import annotations
@@ -45,6 +48,11 @@ R_FLOOR, PATH_FLOOR, TOP_K = 0.6, 0.5, 10
 PEER_FLOOR = 0.5  # v1.2: 동료 예상 유입 백분위 하한(다른 동네 사람도 웬만큼은 가는 곳)
 V12 = "--v11" not in sys.argv  # 기본 v1.2. --v11이면 예전 판(R = 동료 예상 × 목적 가게 비중)
 RANK_FILE = "serendipity_ranking_v1_2.csv" if V12 else "serendipity_ranking_v1_1.csv"
+# v1.3(12-08, 기본): ① 덜 간 달 = 그 달 전체 상권 log비 중앙값보다 낮은 달(상대 기준. 절대 기준은 75%가 통과해 거르지 못함)
+#              ② R = 목적 점수 백분위를 점포수 5분위 안에서 다시 잼(R–점포수 상관 0.70 → 0.11). 목적 가게 하한(path_pct)은 그대로
+V13 = V12 and "--v12" not in sys.argv  # 12-08부터 기본. --v12면 예전 판
+if V13:
+    RANK_FILE = "serendipity_ranking_v1_3.csv"
 # --origin <통계청 행정동 코드>: 동대문구 전체 대신 출발동 하나로 실제·예상 유입을 계산한다(11-24, 외대 서울캠 = 이문1동 1106089).
 # 결과 파일 이름 끝에 _<코드>가 붙고, 교통시간도 그 동 기준이다. 학습(동료 모형)은 그대로 동대문 밖 120개 동.
 ORIGIN = sys.argv[sys.argv.index("--origin") + 1] if "--origin" in sys.argv else None
@@ -105,7 +113,10 @@ def score_purpose(g: pd.DataFrame, area: pd.DataFrame, path_v1: pd.DataFrame, pu
     # v1.1: 카페·쇼핑·공부는 같은 오후 시간대라 동료 예상(exp)이 똑같다 → 목적 특화도(그 목적 가게 비중 백분위)를 곱해 R을 목적별로 가른다
     g["r_flow"] = serp.pct_rank(g.exp)
     g["purpose_fit"] = serp.pct_rank(g[f"share_{pur}"].fillna(0))
-    if V12:  # v1.2: 관련성 = 사용자가 고른 목적에 맞는 정도(목적 점수 백분위). 동료 예상은 '갈 만한 곳' 하한으로만
+    if V13:
+        band = pd.qcut(g.store_count.rank(method="first"), 5, labels=False)
+        g["relevance"] = g.area_code.map(path_v1[pur]).fillna(0).groupby(band).rank(pct=True)
+    elif V12:  # v1.2: 관련성 = 사용자가 고른 목적에 맞는 정도(목적 점수 백분위). 동료 예상은 '갈 만한 곳' 하한으로만
         g["relevance"] = g.path_pct
     else:
         g["relevance"] = serp.pct_rank(g.r_flow * g.purpose_fit)
@@ -159,6 +170,8 @@ def main() -> None:
 
     # 8달 합 + 안정성
     k = ["purpose", "age_grp", "area_code"]
+    if V13:
+        monthly = monthly.assign(log_ratio=monthly.log_ratio - monthly.groupby(["purpose", "age_grp", "month"]).log_ratio.transform("median"))
     tot = monthly.groupby(k, as_index=False).agg(act=("act", "sum"), exp=("exp", "sum"),
                                                  under_months=("log_ratio", lambda s: int((s < 0).sum())))
     tot["gap"] = np.log((tot.act + SMOOTH) / (tot.exp + SMOOTH))
@@ -186,7 +199,7 @@ def main() -> None:
             "path_pct", "transit_min", "dist_km", "inertia", "eligible", "assigned", "reason"]
     full = full.sort_values(["purpose", "age_grp", "mmr_rank", "score_rank"], na_position="last")
     full[cols].to_csv(OUT / RANK_FILE, index=False, encoding="utf-8-sig")
-    print("판:", "v1.2 (R=목적 점수)" if V12 else "v1.1", "→", RANK_FILE)
+    print("판:", "v1.3 (상대 덜감·규모 보정 R)" if V13 else "v1.2 (R=목적 점수)" if V12 else "v1.1", "→", RANK_FILE)
 
     print("\nR(동료 모형) 동대문 NDCG@10 8달:", ev.groupby("month").ndcg10.mean().round(3).to_dict(),
           "| 거리순", round(ev.ndcg10_거리순.mean(), 3))
