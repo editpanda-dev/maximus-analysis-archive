@@ -30,4 +30,5 @@ All files were visually inspected after download and are progressive JPEGs under
 
 `season/`의 픽셀 배경은 프로젝트에서 직접 만든 그림이다(외부 그림 없음). 데스크톱은 148x44칸, 모바일은 70x98칸이고 화면에서 늘려 보여준다.
 `.webp`는 움직이는 그림, `.png`는 '동작 줄이기' 설정에서 쓰는 멈춘 그림이다.
+`-motion.png`는 배경을 누르면 나오는 모션이다. 한 칸 56x40, 줄 순서는 평소, 눌렀을 때, 끝난 뒤다.
 `jellyfish-swim.webp`는 어디가지 로고 해파리가 헤엄치는 그림, `jellyfish-still.webp`는 멈춘 그림이다.
