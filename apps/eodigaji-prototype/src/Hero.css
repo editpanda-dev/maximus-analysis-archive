@@ -1,0 +1,45 @@
+.hero{min-height:410px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:20px;padding:40px 0 30px}
+.hero h1{font-size:clamp(38px,4.05vw,57px);font-weight:800;letter-spacing:-2.8px;line-height:1.34;margin:0 0 19px;white-space:nowrap}
+.hero-word{color:var(--blue)}
+.hero-copy>p{font-size:19px;line-height:1.65;letter-spacing:-.35px;color:#3d4c66}
+.hero-visual{height:330px;position:relative;isolation:isolate}
+.hero-blob{position:absolute;inset:19px 3px 0 5px;background:#f0f4ff;border-radius:48% 50% 42% 50%;transform:rotate(-10deg);z-index:-1}
+.hero-jellyfish{position:absolute;left:50%;top:50%;width:340px;max-width:none;transform:translate(-50%,-50%)}
+
+/* 공기방울: 9초마다 해파리 왼쪽에서 다섯 개, 조금 뒤 오른쪽에서 네 개가 올라온다. */
+.hero-bubbles{position:absolute;inset:0;pointer-events:none;--rise:-190px;--size:1}
+.hero-bubbles i{position:absolute;left:var(--x);top:58%;width:calc(var(--d) * var(--size));height:calc(var(--d) * var(--size));border:1.5px solid #7f9bf8;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 16%,#ffffff80 22%,#b9c9ff66 75%);opacity:0;animation:hero-bubble 9s var(--t) linear infinite}
+.hero-bubbles i:nth-child(1){--x:27%;--d:12px;--t:1s}
+.hero-bubbles i:nth-child(2){--x:23%;--d:20px;--t:1.3s}
+.hero-bubbles i:nth-child(3){--x:29%;--d:9px;--t:1.6s}
+.hero-bubbles i:nth-child(4){--x:25%;--d:15px;--t:2s}
+.hero-bubbles i:nth-child(5){--x:21%;--d:10px;--t:2.3s}
+.hero-bubbles i:nth-child(6){--x:73%;--d:16px;--t:5.4s}
+.hero-bubbles i:nth-child(7){--x:77%;--d:10px;--t:5.7s}
+.hero-bubbles i:nth-child(8){--x:71%;--d:22px;--t:6.1s}
+.hero-bubbles i:nth-child(9){--x:75%;--d:12px;--t:6.5s}
+@keyframes hero-bubble{
+  0%{opacity:0;transform:translate(0,0) scale(.4)}
+  4%{opacity:1}
+  9%{transform:translate(6px,calc(var(--rise) * .3)) scale(.8)}
+  18%{transform:translate(-5px,calc(var(--rise) * .65)) scale(1)}
+  25%{opacity:1}
+  28%{opacity:0;transform:translate(4px,var(--rise)) scale(1.15)}
+  100%{opacity:0;transform:translate(4px,var(--rise)) scale(1.15)}
+}
+
+@media(min-width:1500px){.hero{min-height:440px}.hero-visual{height:350px}}
+@media(max-width:1100px){.hero{gap:0;min-height:385px}.hero h1{font-size:43px;letter-spacing:-2.7px}.hero-copy>p{font-size:17px}.hero-visual{height:295px}.hero-jellyfish{width:300px}.hero-bubbles{--rise:-165px}}
+@media(max-width:850px){.hero{grid-template-columns:1.15fr 1fr;min-height:350px}.hero h1{font-size:36px;letter-spacing:-2px}.hero-copy>p{font-size:16px}.hero-visual{height:260px}.hero-jellyfish{width:250px}.hero-bubbles{--rise:-145px;--size:.85}}
+@media(max-width:600px){
+  .hero{position:relative;display:block;min-height:0;padding:36px 0 28px}
+  .hero h1{margin:0;font-size:33px;line-height:1.32;letter-spacing:-1.6px}
+  .hero-copy>p{display:none}
+  .hero-visual{position:absolute;right:0;top:36px;bottom:28px;width:80px;height:auto}
+  .hero-blob{inset:-4px -8px}
+  .hero-jellyfish{width:132px}
+  .hero-bubbles{inset:0 -34%;--rise:-62px;--size:.5}
+  .app-shell{overflow-x:clip}
+}
+@media(max-width:374px){.hero h1{font-size:28px}.hero-visual{width:66px}.hero-jellyfish{width:108px}}
+@media(prefers-reduced-motion:reduce){.hero-bubbles{display:none}}
