@@ -1,15 +1,17 @@
 # -*- coding: utf-8 -*-
 """4개 분기 숨은 활력·리듬 패널을 만든다 (panel.pkl, stable_hid.pkl)."""
 import io, zipfile
+from pathlib import Path
 import numpy as np, pandas as pd
 
-R = "/Users/gw-Kim/post/maximus-analysis-archive/"
-S = "/Users/gw-Kim/post/프로젝트/DAT/프로젝트_막시무스/데이터/캐시/openapi_분기패널/"
+HERE = Path(__file__).resolve().parents[1]
+R = HERE / "maximus-analysis-archive"
+S = HERE / "데이터/캐시/openapi_분기패널"
 def z(p):
-    a = zipfile.ZipFile(R + p)
+    a = zipfile.ZipFile(R / p)
     return pd.read_csv(io.BytesIO(a.read(a.namelist()[0])), encoding="cp949", low_memory=False)
 
-c = pd.read_csv(R + "data/processed/commercial_area_accessibility/commercial_area_candidates_25pct.csv", dtype={"area_code": str}).set_index("area_code")
+c = pd.read_csv(R / "data/processed/commercial_area_accessibility/commercial_area_candidates_25pct.csv", dtype={"area_code": str}).set_index("area_code")
 keep = c.index[c.area_type_name != "관광특구"]
 st = z("data/raw/commercial_area/commercial_store_2025.zip"); st = st[st.stor_co > 0]
 st["ac"] = st.trdar_cd.astype(str).str.zfill(7)
@@ -39,11 +41,11 @@ for q in [20251, 20252, 20253, 20254]:
     out.index.name = "ac"; out["q"] = q
     rows.append(out.reset_index())
 panel = pd.concat(rows)
-panel.to_pickle(S + "panel.pkl")
+panel.to_pickle(S / "panel.pkl")
 covw = panel[panel.coverage >= 0.6].pivot_table(index="ac", columns="q", values="rel")
 hit = (covw >= 1.8).sum(axis=1)
 stable = covw[(hit >= 3) & (covw[20254] >= 1.8)].copy()
 stable["mean_rel"] = covw.loc[stable.index].mean(axis=1)
 stable = stable.join(c[["area_name", "area_type_name", "primary_district_name"]])
-stable.to_pickle(S + "stable_hid.pkl")
+stable.to_pickle(S / "stable_hid.pkl")
 print("panel rows", len(panel), "stable hidden", len(stable))
