@@ -18,6 +18,10 @@ https://unsplash.com/license
 All files were visually inspected after download and are progressive JPEGs under
 500 KB each. The first three are the primary UI assets; `coffee.jpg` is optional.
 
+## 첫 화면 해파리 (2026-12-23 추가)
+
+`jellyfish-swim.webp`는 프로젝트에서 직접 만든 어디가지 로고 해파리가 헤엄치는 그림이고, `jellyfish-still.webp`는 '동작 줄이기' 설정에서 쓰는 멈춘 그림이다.
+
 ## 상권 카드 분위기 사진 (2026-12-03 추가)
 
 추천 카드 사진이 4장뿐이라 반복이 심해, Unsplash 무료 라이선스 사진 74장을 목적별로 묶어 `src/moodPhotos.ts`에 넣었다

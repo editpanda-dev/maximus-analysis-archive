@@ -11,6 +11,7 @@ import {
   type Place,
   type BrowsePlace,
 } from "./explore"
+import { Hero } from './Hero'
 import { Icon, Logo, moodStories, purposeIcons } from "./ui"
 import { StudyConsent } from "./StudyConsent"
 import { HeaderLogin } from "./HeaderLogin"
@@ -37,89 +38,6 @@ type SearchContext = {
   origin: Origin
   purpose: string[]
   time: number
-}
-
-function Hero() {
-  return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-copy">
-        <div className="edition">
-          <span />
-          당신의 일상 반경을 조금 더 넓게
-        </div>
-        <h1 id="hero-title">
-          떠나고 싶은 마음,
-          <br />
-          그다음은{" "}
-          <span className="hero-word">
-            어디가지
-            <svg viewBox="0 0 280 12" aria-hidden="true">
-              <path d="M3 9C80 1 190 0 277 6" />
-            </svg>
-          </span>
-          <span className="hero-question">?</span>
-        </h1>
-        <p>
-          하고 싶은 것과 갈 수 있는 시간만 알려주세요.
-          <br />
-          아직 몰랐던, 오늘의 동네를 찾아드릴게요.
-        </p>
-        <div className="hero-caption">
-          <span className="little-route">
-            <i />
-            <i />
-            <i />
-          </span>
-          동네부터 고르면, 새로운 하루가 시작돼요.
-        </div>
-      </div>
-      <div
-        className="hero-visual"
-        aria-label="새로운 동네에서의 카페와 산책을 표현한 분위기 이미지"
-      >
-        <div className="hero-blob" />
-        <svg
-          className="hero-dotted-path"
-          viewBox="0 0 520 330"
-          aria-hidden="true"
-        >
-          <path d="M35 210C-10 110 165 25 209 74S174 212 258 254 413 294 479 154" />
-        </svg>
-        <div className="hero-photo-main">
-          <img
-            src="/images/cafe.jpg"
-            alt="식물과 햇빛이 있는 여유로운 카페 분위기"
-            fetchPriority="high"
-          />
-          <div className="photo-bottom">
-            <span>오늘의 작은 여행</span>
-            <Icon name="arrow" size={20} />
-          </div>
-        </div>
-        <div className="hero-photo-small">
-          <img src="/images/walk.jpg" alt="햇빛이 드는 초록 산책길 분위기" />
-          <span>
-            <Icon name="leaf" size={14} />
-            잠깐의 리프레시
-          </span>
-        </div>
-        <div className="hero-floating">
-          <span className="floating-icon">
-            <Icon name="pin" size={22} />
-          </span>
-          <div>
-            <small>멀리 가지 않아도</small>
-            <strong>새로운 곳은 있어요.</strong>
-          </div>
-          <span className="floating-spark">✦</span>
-        </div>
-        <span className="visual-note">분위기 참고 이미지</span>
-        <div className="hero-star" aria-hidden="true">
-          ✳
-        </div>
-      </div>
-    </section>
-  )
 }
 
 // 카드 위에서 마우스를 움직이면 커서 쪽으로 살짝 기울어진다. 터치와 '동작 줄이기'에서는 기울이지 않는다.
@@ -220,7 +138,7 @@ export default function App() {
         setError(
           apiBase
             ? "검색 결과가 없어요. 역 이름이나 주소로 다시 찾아보세요."
-            : "미리보기에서는 아래 파일럿 출발지를 선택해 주세요.",
+            : `미리보기에서는 ${origins.map((o) => o.name).join(", ")}만 찾을 수 있어요.`,
         )
     } catch (e) {
       if (version === searchVersion.current) setError((e as Error).message)
@@ -391,14 +309,13 @@ export default function App() {
                 <Icon name="spark" size={17} />
                 오늘의 목적지를 찾아볼까요?
               </h2>
-              <span>목적지는 몰라도 괜찮아요.</span>
             </div>
             <div className="search-card">
               <div className="search-upper">
                 <div className="origin-field">
                   <div className="field-heading">
                     <label htmlFor="origin">
-                      <span className="field-number">01</span>출발지
+                      출발지
                     </label>
                     <button
                       className="location-button"
@@ -459,18 +376,10 @@ export default function App() {
                       ))}
                     </ul>
                   )}
-                  <div className="origin-hint">
-                    <span>{apiBase ? "추천 출발지" : "미리보기 출발지"}</span>
-                    {origins.slice(0, 2).map((o) => (
-                      <button key={o.name} onClick={() => choose(o)}>
-                        {o.name}
-                      </button>
-                    ))}
-                  </div>
                 </div>
                 <fieldset className="time-field">
                   <legend>
-                    <span className="field-number">02</span>이동할 수 있는 시간
+                    이동할 수 있는 시간
                   </legend>
                   <div className="time-options">
                     {[10, 20, 30].map((n) => (
@@ -486,10 +395,6 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  <span className="time-hint">
-                    <Icon name="train" size={12} />
-                    기존 교통모형 기준 · 실시간 경로는 점포 선택 후 확인
-                  </span>
                 </fieldset>
                 <div className="search-submit">
                   <button
@@ -509,12 +414,10 @@ export default function App() {
                       </>
                     )}
                   </button>
-                  <span>어디로든 떠나볼 준비 완료</span>
                 </div>
               </div>
               <div className="search-lower">
                 <div className="purpose-heading">
-                  <span className="field-number">03</span>
                   <span>오늘 하고 싶은 것</span>
                   <small>여러 개 선택 가능</small>
                 </div>
@@ -824,9 +727,6 @@ export default function App() {
           </section>
           <section id="how-it-works" className="how-section">
             <div className="how-intro">
-              <span className="section-eyebrow">
-                LESS SEARCHING, MORE DISCOVERING
-              </span>
               <h2>
                 목적지가 없어도,
                 <br />
@@ -841,30 +741,26 @@ export default function App() {
             <div className="how-steps">
               {[
                 {
-                  n: "01",
                   icon: "location" as const,
                   title: "지금의 조건을 알려주세요",
                   copy: "출발지, 하고 싶은 것, 이동할 수 있는 시간.",
                 },
                 {
-                  n: "02",
                   icon: "spark" as const,
                   title: "나에게 맞는 동네를 발견해요",
                   copy: "장소부터 고르기 어려울 땐 동네부터 차근차근.",
                 },
                 {
-                  n: "03",
                   icon: "arrow" as const,
                   title: "마음에 드는 장소로 떠나요",
                   copy: "동네 안의 장소를 살펴보고 지도에서 길을 확인해요.",
                 },
               ].map((step) => (
-                <div className="how-step" key={step.n}>
+                <div className="how-step" key={step.title}>
                   <span className="how-icon">
                     <Icon name={step.icon} size={22} />
                   </span>
                   <div>
-                    <span className="how-number">STEP {step.n}</span>
                     <h3>{step.title}</h3>
                     <p>{step.copy}</p>
                   </div>
