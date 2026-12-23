@@ -25,6 +25,10 @@ import {photosFor} from './moodPhotos'
 import {AreaRoadview} from './AreaRoadview'
 import { togglePurpose, purposeLabel as selectedPurposeLabel } from './purposeSelection'
 import { groupPlacesByPurpose } from './placeGroups'
+import { currentSeason } from './season'
+import { SeasonBanner } from './SeasonBanner'
+import { RecommendationLoading } from './RecommendationLoading'
+import { STEP_MS } from './loadingSteps'
 
 type Result = {
   districts: District[]
@@ -163,6 +167,7 @@ export default function App() {
   const latestDistricts = useRef<District[]>([])
   const detailVersion = useRef(0)
   const [snapshot, setSnapshot] = useState<SearchContext | null>(null)
+  const [season] = useState(() => currentSeason(window.location.search, new Date()))
   const routeTopRef = useRef<HTMLDivElement>(null)
   const resultRef = useRef<HTMLElement>(null)
   const searchRef = useRef<HTMLElement>(null)
@@ -254,7 +259,7 @@ export default function App() {
       { timeout: 10000 },
     )
   }
-  async function submit() {
+  function submit() {
     if (!purpose.length) {
       setError('하고 싶은 것을 하나 이상 선택해 주세요.')
       return
@@ -263,6 +268,18 @@ export default function App() {
       setError("검색 결과에서 출발지를 선택해 주세요.")
       return
     }
+    void recommend({ origin, purpose, time })
+  }
+  // 배너 문구가 회기역에서 20~30분 기준이라, 누르면 조건도 그대로 맞춰서 추천한다.
+  function pickSeason(id: string) {
+    const context = { origin: origins.find((o) => o.name === "회기역")!, purpose: [id], time: 30 }
+    choose(context.origin)
+    setPurpose(context.purpose)
+    setTime(context.time)
+    void recommend(context)
+  }
+  async function recommend(context: SearchContext) {
+    const { origin, purpose, time } = context
     // 실제 추천은 로그인한 사람만 받는다. 로그인 전이면 카카오 로그인으로 보낸다.
     if (apiBase && authConfigured && !isLoggedIn()) {
       signInWithKakao("gate")
@@ -277,9 +294,11 @@ export default function App() {
     setRouteBusy(false)
     setDetailError('')
     setError("")
-    const context = { origin, purpose, time }
     try {
-      const next = await recommendations(origin, purpose, time)
+      const [next] = await Promise.all([
+        recommendations(origin, purpose, time),
+        new Promise((done) => setTimeout(done, STEP_MS * 3)),
+      ])
       browseClient.current = createBrowseClient(apiBase, {
         origin_name:origin.name, origin_latitude:origin.latitude,
         origin_longitude:origin.longitude,purposes:purpose,max_travel_time_minutes:time,
@@ -494,7 +513,7 @@ export default function App() {
                 <div className="search-submit">
                   <button
                     className="submit-button"
-                    onClick={() => void submit()}
+                    onClick={submit}
                     disabled={busy}
                   >
                     {busy ? (
@@ -558,26 +577,13 @@ export default function App() {
             <SeedCard />
           </section>
 
-          {busy && !result && (
-            <section className="results-section results-loading" aria-busy="true" aria-label="추천을 찾는 중">
-              <div className="section-heading">
-                <div>
-                  <span className="section-eyebrow">A PLACE FOR YOUR DAY</span>
-                  <h2>동네를 고르고 있어요<span>…</span></h2>
-                  <p>이동 시간과 목적에 맞는 상권을 찾는 중이에요.</p>
-                </div>
-              </div>
-              <div className="skeleton-strip" aria-hidden="true">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <div className="skeleton-card" key={i} style={{ "--i": i } as CSSProperties}>
-                    <span className="skeleton-image" />
-                    <span className="skeleton-line short" />
-                    <span className="skeleton-line" />
-                    <span className="skeleton-line" />
-                  </div>
-                ))}
-              </div>
-            </section>
+          {season && <SeasonBanner season={season} busy={busy} onPick={() => pickSeason(season.purpose)} />}
+
+          {busy && (
+            <RecommendationLoading
+              purposeLabels={purposes.filter((p) => purpose.includes(p.id)).map((p) => p.label)}
+              time={time}
+            />
           )}
 
           {result && (
