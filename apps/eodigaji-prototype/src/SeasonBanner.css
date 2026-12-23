@@ -1,0 +1,25 @@
+.season-banner{--sky:#101f4d;--text:#fff;--sub:#dbe4ff;--button:#fff;--button-text:#142a63;position:relative;overflow:hidden;display:flex;align-items:center;height:352px;margin-top:48px;padding:0 56px;border-radius:28px;background:var(--sky);color:var(--text);word-break:keep-all}
+.season-rain{--sky:#2a4259;--sub:#dcebf5;--button-text:#33506b}
+.season-exam{--sky:#f8ecc9;--text:#172138;--sub:#4a4632;--button:#172138;--button-text:#fff}
+.season-cold{--sky:#a9cdee;--text:#172138;--sub:#2f4462;--button:#172138;--button-text:#fff}
+.season-night{--sky:#2a1c52;--sub:#e4dcf8;--button-text:#3a2a66}
+.season-scene{position:absolute;right:0;bottom:0;width:max(100%,1184px)}
+.season-scene img{display:block;width:100%;height:auto;image-rendering:pixelated}
+/* 모션 그림은 한 칸 56x40, 가로 16칸 세로 3줄이다. 줄 순서는 평소 8장, 눌렀을 때 16장, 끝난 뒤 8장. */
+.season-motion{position:absolute;left:60.135%;bottom:0;width:37.838%;aspect-ratio:56/40;background-size:1600% 300%;image-rendering:pixelated;animation:season-loop 1.2s steps(8) infinite}
+.season-motion.playing{background-position-y:50%;animation:season-play 2.4s steps(16)}
+.season-motion.done{background-position-y:100%}
+@keyframes season-loop{to{background-position-x:53.3333%}}
+@keyframes season-play{to{background-position-x:106.6667%}}
+@media(prefers-reduced-motion:reduce){.season-motion{animation:none}}
+.season-play{position:absolute;inset:0;width:100%;border-radius:inherit;background:none}
+.season-play:focus-visible{outline:3px solid var(--text);outline-offset:-6px}
+.season-copy{position:relative;pointer-events:none}
+.season-copy h2{font-size:46px;font-weight:800;line-height:1.3;letter-spacing:-1.5px}
+.season-copy p{margin:14px 0 24px;font-size:18px;line-height:1.6;color:var(--sub)}
+.season-copy .season-short{display:none}
+.season-copy button{pointer-events:auto;min-height:52px;padding:0 24px;border-radius:12px;background:var(--button);color:var(--button-text);font-size:16px;font-weight:700}
+@media(max-width:1000px){.season-banner{align-items:flex-start;height:600px;padding:40px}}
+@media(max-width:600px){.season-banner{height:490px;margin-top:32px;padding:28px 24px;border-radius:24px}.season-copy h2{font-size:28px;letter-spacing:-.8px}.season-copy .season-long{display:none}.season-copy .season-short{display:block;margin:10px 0 16px;font-size:14px;letter-spacing:-.02em}}
+@media(max-width:480px){.season-scene{width:max(100%,350px)}.season-motion{left:10%;width:80%}}
+@media(max-width:360px){.season-copy h2{font-size:24px}}

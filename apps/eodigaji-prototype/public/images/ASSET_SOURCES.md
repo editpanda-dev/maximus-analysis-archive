@@ -25,3 +25,10 @@ All files were visually inspected after download and are progressive JPEGs under
 상권 코드로 사진을 정해 같은 상권은 늘 같은 사진이 나오고, 한 화면 5장에는 같은 사진이 겹치지 않는다.
 실제 상권을 찍은 사진이 아니므로 카드의 '분위기 이미지' 표시를 유지한다. 너무 어두운 사진 5장은 고르면서 뺐다.
 검색어: korean restaurant, seoul cafe, library study, seoul shopping street, korean traditional market, seoul night street, seoul alley (license=free, 가로 사진).
+
+## 상황 배너와 로딩 해파리 (2026-12-23 추가)
+
+`season/`의 픽셀 배경은 프로젝트에서 직접 만든 그림이다(외부 그림 없음). 데스크톱은 148x44칸, 모바일은 70x98칸이고 화면에서 늘려 보여준다.
+`.webp`는 움직이는 그림, `.png`는 '동작 줄이기' 설정에서 쓰는 멈춘 그림이다.
+`-motion.png`는 배경을 누르면 나오는 모션이다. 한 칸 56x40, 줄 순서는 평소, 눌렀을 때, 끝난 뒤다.
+`jellyfish-swim.webp`는 어디가지 로고 해파리가 헤엄치는 그림, `jellyfish-still.webp`는 멈춘 그림이다.
